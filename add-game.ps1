@@ -1,5 +1,5 @@
 ﻿# Add an already-extracted game to the library by picking its exe. Nothing is moved:
-# the game is listed in extra-games.txt (UTF-16, "name<TAB>exe path<TAB>category" per line).
+# the game is listed in extra-games.txt (UTF-16, "name<TAB>exe path<TAB>category<TAB>date added" per line).
 param([string]$Categories = '', [string]$Exe, [string]$Name, [string]$Category = '', [string]$Default = '')  # -Exe/-Name/-Category: skip dialogs (testing)
 . "$PSScriptRoot\ui.ps1"
 $list = Join-Path $PSScriptRoot 'extra-games.txt'
@@ -28,6 +28,8 @@ if (-not $Exe) {
 if ($Category -eq $other) { $Category = '' }
 $Name = $Name.Trim() -replace "[`t`r`n]", ' '
 $lines = @(); if (Test-Path $list) { $lines = @([IO.File]::ReadAllLines($list, [Text.Encoding]::Unicode) | Where-Object { $_ }) }
-$lines = @($lines | Where-Object { ($_ -split "`t")[1] -ne $Exe }) + "$Name`t$Exe`t$Category"  # same exe added again = rename / move category
+$old = $lines | Where-Object { ($_ -split "`t")[1] -eq $Exe } | Select-Object -First 1
+$added = if ($old) { ($old -split "`t")[3] } else { (Get-Date).ToString('yyyy-MM-dd HH:mm') }
+$lines = @($lines | Where-Object { ($_ -split "`t")[1] -ne $Exe }) + "$Name`t$Exe`t$Category`t$added"  # same exe added again = rename / move category, keeps its date
 [IO.File]::WriteAllLines($list, $lines, [Text.Encoding]::Unicode)
 if ($ask) { Show-UiMessage (T "加咗「{0}」入遊戲庫。`n想要封面：喺遊戲上面撳右鍵，揀「換封面」。" $Name) (T '加入遊戲') }
