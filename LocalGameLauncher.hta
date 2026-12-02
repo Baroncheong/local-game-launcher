@@ -84,6 +84,8 @@
   table.rv th { color:#00f0ff; text-align:left; font-weight:normal; padding:4px 6px; border-bottom:1px solid #00f0ff; }
   table.rv td { padding:5px 6px; border-bottom:1px solid #1f3a44; vertical-align:top; }
   table.rv input.t, table.rv select { width:100%; font-size:12px; padding:3px 5px; }
+  table.rv tr.grp td { background:#101622; color:#fcee0a; }
+  table.rv tr.grp select { width:auto; margin-left:14px; }
   table.rv .p { color:#3d6b78; font-size:11px; word-break:break-all; }
 </style>
 </head>
@@ -136,6 +138,7 @@
 <div id="review" class="overlay"><div class="panel" style="width:1100px;margin:40px auto;max-height:80%;overflow-y:auto">
   <div class="dtitle">// 自動偵測到嘅新遊戲</div>
   <div style="font-size:13px;color:#cfe3ea;margin-bottom:10px">檢查吓有冇偵測錯。可以改名、改用邊個 exe 開、改類別，唔係遊戲嘅就唔好剔。撳「確認加入」之後先會放入遊戲庫。</div>
+  <div id="rvSum" style="font-size:15px;color:#fcee0a;margin-bottom:10px"></div>
   <table class="rv" id="rvTable"></table>
   <div style="margin-top:16px;text-align:right">
     <button class="btn big pink" onclick="saveReview()">確認加入</button>
@@ -164,7 +167,7 @@ function $(id) { return document.getElementById(id); }
 // folder this .hta lives in; every other file is relative to it
 var APP = fso.GetParentFolderName(decodeURIComponent(location.href.replace(/#.*$/, "").replace(/^file:\/*/i, "")).replace(/\//g, "\\"));
 var COVERS = APP + "\\covers\\";
-var SKIP_EXE = /^(UnityCrashHandler|Config|notification_helper|Setup|unins|crash)/i;
+var SKIP_EXE = /^(UnityCrashHandler|Config|notification_helper|Setup|unins|crash|vc_?redist|dxsetup|dxwebsetup|UE\d?Prereq|oalinst|nwjc|chromedriver)/i;
 var OTHER = "其他";
 
 // config.txt (UTF-8): title=, root=Label|Folder (repeatable), zips=, mtool=, hide= (regex of folder names to skip)
@@ -242,6 +245,10 @@ var I18N = {
   "★ 偵測到 {0} 隻新遊戲，撳呢度檢查同確認": ["★ {0} new games found, click to review", "★ 检测到 {0} 个新游戏，点这里检查并确认", "★ 新しいゲームが {0} 本見つかりました。クリックして確認"],
   "類別": ["CATEGORY", "分类", "カテゴリ"],
   "版本": ["VERSION", "版本", "バージョン"],
+  "搵到 {0} 個 exe（{1} 個係輔助程式）→ {2} 隻遊戲": ["Exe files found: {0} (helpers: {1}) → games: {2}", "找到 {0} 个 exe（{1} 个是辅助程序）→ {2} 个游戏", "exe {0} 個（うち補助プログラム {1} 個）→ ゲーム {2} 本"],
+  "分開做 {0} 隻遊戲": ["{0} separate games", "分成 {0} 个游戏", "別々の {0} 本のゲーム"],
+  "同一隻遊戲嘅 {0} 個版本": ["{0} versions of one game", "同一个游戏的 {0} 个版本", "1 本のゲームの {0} バージョン"],
+  "重新分析呢個資料夾": ["Analyse this folder again", "重新分析这个文件夹", "このフォルダーを再分析"],
   "排序": ["Sort", "排序", "並び順"],
   "名稱 A–Z": ["Name A–Z", "名称 A–Z", "名前 A–Z"],
   "最近加入": ["Recently added", "最近添加", "最近追加した順"],
@@ -345,7 +352,8 @@ function cover(name) {
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 
 // ---- library scan ----
-// games.txt (UTF-16): folder<TAB>ok|hidden<TAB>name<TAB>exe<TAB>category<TAB>date added  (empty field = use what was detected)
+// games.txt (UTF-16): folder<TAB>ok|hidden|split<TAB>name<TAB>exe<TAB>category<TAB>date added  (empty field = use what was detected)
+// "split" = the folder holds several games; each has its own line keyed by its subfolder
 var games = [], cats = [], pending = [], OVR; // cats: [{label, root (index or -1), ids}]
 var VER; // versions.txt (UTF-16): game folder<TAB>chosen version subfolder
 function findVersions(dir) {
@@ -360,6 +368,47 @@ function pickVersion(sel) {
   g.target = v.target; tsvSet(VER, g.key, [v.label]); writeTsv("versions.txt", VER);
   $("gpath").innerText = g.target; $("msg").innerText = "";
 }
+function addFolder(dir, o, r, found) { // one confirmed game folder -> one library entry
+  if (o[0] != "ok") return;
+  var target = o[2] && fso.FileExists(o[2]) ? o[2] : pickTarget(dir);
+  if (!target) return;
+  var g = { name: o[1] || fso.GetFileName(dir), target: target, dir: dir, cat: o[3] || CFG.roots[r][0], kind: "root", key: dir, added: o[4] || folderDate(dir) };
+  // versions: a game folder with no exe of its own whose subfolders each hold a runnable copy (v1, Append.1, ...)
+  var vers = findVersions(dir);
+  if (vers.length > 1) {
+    g.versions = vers; var pick = VER[dir] && VER[dir][0];
+    for (var i = 0; i < vers.length; i++) if (vers[i].label == pick) g.target = vers[i].target;
+  }
+  found.push(g);
+}
+// ---- how many games are in a new folder? every folder with its own runnable exe is one; it is named after that folder ----
+var PLAIN_DIR = /^(windows?|win(32|64)?|x(64|86)|bin|binaries|build|release|game|app)$/i; // says nothing about the game: use the folder above
+var PLAIN_EXE = /^(game|nw|start|launcher|rpg_rt|play|main)\.exe$/i;                       // same file name in unrelated games
+function findGames(dir, depth, out) {
+  var f = fso.GetFolder(dir), e, n;
+  for (e = new Enumerator(f.Files); !e.atEnd(); e.moveNext()) { n = e.item().Name; if (/patch and run.*\.lnk$/i.test(n) || (/\.exe$/i.test(n) && !SKIP_EXE.test(n))) { out.push(dir); return out; } }
+  if (depth > 0) for (e = new Enumerator(f.SubFolders); !e.atEnd(); e.moveNext()) findGames(e.item().Path, depth - 1, out);
+  return out;
+}
+function analyse(top, r) {
+  var dirs = findGames(top, 4, []), all = listExes(top, 4), p = { dir: top, folder: fso.GetFileName(top), root: r, auto: pickTarget(top), cands: [], exes: 0, helpers: 0 }, i, same = true, first = "";
+  for (i = 0; i < all.length; i++) if (/\.exe$/i.test(all[i])) { p.exes++; if (SKIP_EXE.test(fso.GetFileName(all[i]))) p.helpers++; }
+  for (i = 0; i < dirs.length; i++) {
+    var up = dirs[i]; while (up != top && PLAIN_DIR.test(fso.GetFileName(up))) up = fso.GetParentFolderName(up);
+    var c = { dir: dirs[i], name: fso.GetFileName(up), auto: pickTarget(dirs[i]) }, exe = fso.GetFileName(pickTarget(dirs[i], true) || c.auto).toLowerCase();
+    if (!i) first = exe; else if (exe != first) same = false;
+    p.cands.push(c);
+  }
+  p.split = dirs.length > 1 && !(same && !PLAIN_EXE.test(first)); // the same named exe in every folder = versions of one game
+  return p;
+}
+function gameCount() { var n = 0; for (var i = 0; i < pending.length; i++) n += pending[i].split ? pending[i].cands.length : pending[i].cands.length ? 1 : 0; return n; }
+function redetect(i) { // forget what was confirmed for this folder, so it is analysed and reviewed again
+  var key = games[i].key, k, x, up;
+  for (x = 0; x < OVR.__order.length; x++) { up = OVR.__order[x]; if (OVR[up] && OVR[up][0] == "split" && key.indexOf(up + "\\") == 0) key = up; }
+  for (x = 0; x < OVR.__order.length; x++) { k = OVR.__order[x]; if (k == key || k.indexOf(key + "\\") == 0) tsvDel(OVR, k); }
+  writeTsv("games.txt", OVR); location.hash = ""; location.reload();
+}
 function rootLabel(label) { for (var r = 0; r < CFG.roots.length; r++) if (CFG.roots[r][0] == label) return r; return -1; }
 function scan() {
   OVR = readTsv("games.txt"); VER = readTsv("versions.txt");
@@ -371,23 +420,12 @@ function scan() {
       if (/^zip$/i.test(d.Name) || /^\[Tool\]/i.test(d.Name) || /^_importing_/.test(d.Name) || (CFG.hide && CFG.hide.test(d.Name))) continue;
       var o = OVR[d.Path];
       if (!o) {
-        var auto = pickTarget(d.Path);
-        if (firstRun) { if (auto) tsvSet(OVR, d.Path, ["ok", "", "", ""]); }  // games already in the library count as confirmed
-        else pending.push({ dir: d.Path, folder: d.Name, root: r, auto: auto });
-        if (!firstRun || !auto) continue;
-        o = OVR[d.Path];
+        if (!firstRun) { pending.push(analyse(d.Path, r)); continue; }
+        if (!pickTarget(d.Path)) continue;
+        tsvSet(OVR, d.Path, ["ok", "", "", ""]); o = OVR[d.Path];  // games already in the library count as confirmed
       }
-      if (o[0] == "hidden") continue;
-      var target = o[2] && fso.FileExists(o[2]) ? o[2] : pickTarget(d.Path);
-      if (!target) continue;
-      var g0 = { name: o[1] || d.Name, target: target, dir: d.Path, cat: o[3] || CFG.roots[r][0], kind: "root", key: d.Path, added: o[4] || folderDate(d.Path) };
-      // versions: a game folder with no exe of its own whose subfolders each hold a runnable copy (v1, Append.1, ...)
-      var vers = findVersions(d.Path);
-      if (vers.length > 1) {
-        g0.versions = vers; var pick = VER[d.Path] && VER[d.Path][0];
-        for (var vi = 0; vi < vers.length; vi++) if (vers[vi].label == pick) g0.target = vers[vi].target;
-      }
-      found.push(g0);
+      if (o[0] != "split") { addFolder(d.Path, o, r, found); continue; }
+      for (x = 0; x < OVR.__order.length; x++) { var k = OVR.__order[x]; if (OVR[k] && k.indexOf(d.Path + "\\") == 0 && fso.FolderExists(k)) addFolder(k, OVR[k], r, found); }
     }
   }
   if (firstRun) writeTsv("games.txt", OVR);
@@ -409,7 +447,7 @@ function scan() {
   }
   if (other.ids.length) cats.push(other);
   sortGames();
-  if (pending.length) { $("newbar").style.display = "block"; $("newbar").innerText = "★ 偵測到 " + pending.length + " 隻新遊戲，撳呢度檢查同確認"; }
+  if (pending.length) { $("newbar").style.display = "block"; $("newbar").innerText = "★ 偵測到 " + gameCount() + " 隻新遊戲，撳呢度檢查同確認"; }
 }
 
 // ---- order of the list ----
@@ -518,6 +556,7 @@ function menuHtml(i, withHead) {
   h += "<div onclick='hideMenus();changeCover(" + i + ")'>換封面</div>";
   h += "<div onclick='hideMenus();showGame(" + i + ");editDesc()'>編輯簡介</div>";
   h += "<div onclick='hideMenus();renameGame(" + i + ")'>改名</div>";
+  if (g.kind == "root") h += "<div onclick='hideMenus();redetect(" + i + ")'>重新分析呢個資料夾</div>";
   h += "<div class='sep'></div>";
   h += "<div onclick='hideMenus();removeGame(" + i + ")'>從遊戲庫移除</div>";
   h += "<div class='red' onclick='hideMenus();uninstallGame(" + i + ")'>解除安裝（刪除遊戲）</div>";
@@ -541,7 +580,7 @@ var dlgFns = [];
 function dialog(title, bodyHtml, buttons) { // buttons: [{text, cls, fn}] ; fn returning false keeps the dialog open
   dlgFns = []; var b = "";
   for (var i = 0; i < buttons.length; i++) { dlgFns.push(buttons[i].fn); b += "<button class='btn big " + (buttons[i].cls || "") + "' onclick='dlgClick(" + i + ")'>" + esc(buttons[i].text) + "</button>"; }
-  $("dlgTitle").innerText = "// " + title; $("dlgBody").innerHTML = bodyHtml; $("dlgBtns").innerHTML = b; $("dlg").style.display = "block";
+  $("dlgTitle").innerText = "// " + T(title); $("dlgBody").innerHTML = bodyHtml; $("dlgBtns").innerHTML = b; $("dlg").style.display = "block";
 }
 function dlgClick(i) { var f = dlgFns[i]; if (f && f() === false) return; $("dlg").style.display = "none"; }
 function info(title, text) { dialog(title, esc(text).replace(/\n/g, "<br>"), [{ text: "好", cls: "pink" }]); }
@@ -642,26 +681,46 @@ function catOptions(sel) {
   for (var r = 0; r < CFG.roots.length; r++) h += "<option" + (CFG.roots[r][0] == sel ? " selected" : "") + ">" + esc(CFG.roots[r][0]) + "</option>";
   return h;
 }
+var rv = []; // rows of the review list: {g: index in pending, split, dir, name, auto}
 function openReview() {
-  var h = "<tr><th style='width:40px'>加入</th><th style='width:24%'>名</th><th>用邊個開</th><th style='width:13%'>類別</th></tr>";
-  for (var k = 0; k < pending.length; k++) {
-    var p = pending[k], exes = listExes(p.dir, 3), opts = "";
-    if (p.auto && exes.join("|").indexOf(p.auto) < 0) exes.unshift(p.auto);
-    for (var x = 0; x < exes.length; x++) opts += "<option value=\"" + esc(exes[x]) + "\"" + (exes[x] == p.auto ? " selected" : "") + ">" + esc(exes[x].substring(p.dir.length + 1)) + "</option>";
+  var h = "<tr><th style='width:40px'>加入</th><th style='width:24%'>名</th><th>用邊個開</th><th style='width:13%'>類別</th></tr>", used = {}, k, c;
+  for (k = 0; k < games.length; k++) used[games[k].name] = 1;
+  rv = [];
+  function row(g, split, dir, name, auto) {
+    if (used[name]) name += " (" + (split ? pending[g].folder : fso.GetFileName(fso.GetParentFolderName(dir))) + ")";
+    if (split) used[name] = 1;
+    var n = rv.length, exes = listExes(dir, 4), opts = "";
+    rv.push({ g: g, split: split, dir: dir, auto: auto });
+    for (var x = 0; x < exes.length; x++) opts += "<option value=\"" + esc(exes[x]) + "\"" + (exes[x] == auto ? " selected" : "") + ">" + esc(exes[x].substring(dir.length + 1)) + "</option>";
     if (!exes.length) opts = "<option value=''>（搵唔到 exe）</option>";
-    h += "<tr><td><input type='checkbox' id='rvOn" + k + "'" + (p.auto ? " checked" : "") + "></td>" +
-      "<td><input class='t' id='rvName" + k + "' value=\"" + esc(p.folder) + "\"><div class='p'>" + esc(p.dir) + "</div></td>" +
-      "<td><select id='rvExe" + k + "'>" + opts + "</select></td>" +
-      "<td><select id='rvCat" + k + "'>" + catOptions(CFG.roots[p.root][0]) + "</select></td></tr>";
+    h += "<tr id='rvRow" + n + "'><td><input type='checkbox' id='rvOn" + n + "'" + (auto ? " checked" : "") + "></td>" +
+      "<td><input class='t' id='rvName" + n + "' value=\"" + esc(name) + "\"><div class='p'>" + esc(dir) + "</div></td>" +
+      "<td><select id='rvExe" + n + "'>" + opts + "</select></td><td><select id='rvCat" + n + "'>" + catOptions(CFG.roots[pending[g].root][0]) + "</select></td></tr>";
   }
-  $("rvTable").innerHTML = h; $("review").style.display = "block";
+  for (k = 0; k < pending.length; k++) {
+    var p = pending[k], m = p.cands.length;
+    if (m > 1) h += "<tr class='grp'><td colspan='4'><span>" + esc(p.folder) + "</span><select onchange='setSplit(" + k + ",this.selectedIndex==0)'><option" + (p.split ? " selected" : "") + ">分開做 " + m + " 隻遊戲</option><option" + (p.split ? "" : " selected") + ">同一隻遊戲嘅 " + m + " 個版本</option></select></td></tr>";
+    row(k, false, p.dir, m == 1 ? p.cands[0].name : p.folder, p.auto);
+    if (m > 1) for (c = 0; c < m; c++) row(k, true, p.cands[c].dir, p.cands[c].name, p.cands[c].auto);
+  }
+  $("rvTable").innerHTML = h; $("review").style.display = "block"; showRows();
+}
+function setSplit(k, on) { pending[k].split = on; showRows(); }
+function showRows() {
+  var e = 0, s = 0, i;
+  for (i = 0; i < rv.length; i++) $("rvRow" + i).style.display = rv[i].split == pending[rv[i].g].split ? "" : "none";
+  for (i = 0; i < pending.length; i++) { e += pending[i].exes; s += pending[i].helpers; }
+  $("rvSum").innerText = "搵到 " + e + " 個 exe（" + s + " 個係輔助程式）→ " + gameCount() + " 隻遊戲";
 }
 function saveReview() {
-  for (var k = 0; k < pending.length; k++) {
-    var p = pending[k], on = $("rvOn" + k).checked, exe = $("rvExe" + k).value;
-    var name = $("rvName" + k).value.replace(/[\t\r\n"]/g, " ").replace(/^\s+|\s+$/g, ""), cat = $("rvCat" + k).value;
-    if (!on || !exe) { tsvSet(OVR, p.dir, ["hidden", "", "", "", stamp(new Date())]); continue; }   // unticked: remembered as "not a game", restorable in settings
-    tsvSet(OVR, p.dir, ["ok", name && name != p.folder ? name : "", exe != p.auto ? exe : "", cat != CFG.roots[p.root][0] ? cat : "", stamp(new Date())]);
+  var now = stamp(new Date()), i;
+  for (i = 0; i < pending.length; i++) if (pending[i].split) tsvSet(OVR, pending[i].dir, ["split", "", "", "", now]);
+  for (i = 0; i < rv.length; i++) {
+    var w = rv[i], p = pending[w.g], on = $("rvOn" + i).checked, exe = $("rvExe" + i).value;
+    if (w.split != p.split) continue;
+    var name = $("rvName" + i).value.replace(/[\t\r\n"]/g, " ").replace(/^\s+|\s+$/g, ""), cat = $("rvCat" + i).value;
+    if (!on || !exe) { tsvSet(OVR, w.dir, ["hidden", "", "", "", now]); continue; }   // unticked: remembered as "not a game", restorable in settings
+    tsvSet(OVR, w.dir, ["ok", name && name != fso.GetFileName(w.dir) ? name : "", exe != w.auto ? exe : "", cat != CFG.roots[p.root][0] ? cat : "", now]);
   }
   writeTsv("games.txt", OVR); location.reload();
 }

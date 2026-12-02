@@ -9,7 +9,7 @@ $script:UI = @{
 }
 
 # ---- interface language: text is written in Traditional Chinese (Cantonese); lang= in config.txt picks another ----
-$script:LangIx = @{ 'en' = 0; 'zh-CN' = 1; 'ja' = 2 }[((Get-Content (Join-Path $PSScriptRoot 'config.txt') -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*lang\s*=' } | Select-Object -Last 1) -replace '^\s*lang\s*=\s*', '').Trim()]
+$script:LangIx = @{ 'en' = 0; 'zh-CN' = 1; 'ja' = 2 }[([string]((Get-Content (Join-Path $PSScriptRoot 'config.txt') -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*lang\s*=' } | Select-Object -Last 1) -replace '^\s*lang\s*=\s*', '')).Trim()]
 $script:I18N = @{   # key -> English, Simplified Chinese, Japanese  ({0} {1} = values filled in)
   '全部唔要' = 'Skip all', '全部不要', 'すべてスキップ'
   '取消' = 'Cancel', '取消', 'キャンセル'
