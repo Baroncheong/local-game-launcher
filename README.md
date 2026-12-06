@@ -24,6 +24,15 @@ The interface is available in Traditional Chinese (Cantonese, default), Simplifi
 - **Add by exe**: add a game that lives anywhere by picking its exe, and choose which category it appears under. Nothing is moved. Each category also has a **＋** button that adds a game straight into it.
 - **Settings window (⚙ 設定)**: title, games folders, archive folder, MTool folder, and a filter that hides folders by name.
 - Works with XUnity AutoTranslator: if a game folder has a `* (Patch and Run).lnk`, it is used to start the game.
+- **Series**: right-click a game → **加入系列…** (Add to series) to group games of one series, in play order. A series shows as one collapsible group at the top of its category, in the list and on the home grid.
+- **Themes (🎨 top right)**: three looks, each with its own animated background, in-app logo and app icon (window, taskbar and shortcuts follow the theme; the launcher restarts to apply it):
+  - **MiSide**: pink and red, drifting glow, floating hearts, CRT lines and a little glitch.
+  - **Cyberpunk**: neon yellow and cyan, a night skyline, a neon floor grid rushing forward, falling data streaks and glitch tears.
+  - **Blue Archive**: a bright sky-blue academy look with clouds, halos and sparkles, plus a title screen: **TOUCH TO START**, then pick or create a local player (optional 4–8 digit PIN).
+
+  All three are original drawings and effects inspired by the look and feel of those games; no game art, logos, fonts or sounds are used.
+- **Players (Blue Archive theme)**: players live only on your PC (`profiles.txt`). The PIN is stored hashed, but it is a simple lock against casual use, not real security. Click the 👤 name at the top to switch player.
+- The animated background is one small canvas, capped at about 60 frames a second, and it stops whenever the launcher is not the active window.
 
 ### Requirements
 
@@ -57,6 +66,17 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 
 - MTool cannot be told which game to open. The MTool button opens MTool, selects the game's exe in Explorer and copies its path, so you can drag it in or paste it.
 - Windows may one day remove `mshta`. If that happens, this launcher will need a rewrite.
+- `mshta` draws pages in software by default, which makes the animated background slow and CPU-heavy. Turn on GPU drawing for `mshta` once (undo by deleting the value):
+  `reg add "HKCU\Software\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_GPU_RENDERING" /v mshta.exe /t REG_DWORD /d 1 /f`
+  To keep a still background instead, add `live=0` to `config.txt`.
+
+### What's new (2026-12-06)
+
+- Series grouping with collapsible arrows.
+- Theme menu with MiSide, Cyberpunk and Blue Archive styles, each with an animated background.
+- The in-app logo and the app icon (window, taskbar, shortcuts) change with the theme.
+- Blue Archive style title screen with local player profiles and an optional PIN.
+- Fix: saving the Settings window no longer resets the theme.
 
 ---
 
@@ -82,6 +102,15 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 - **用 exe 加遊戲**：遊戲放在任何地方都可以，選它的 exe 就能加入，還可以選它顯示在哪個類別。遊戲不會被搬走。每個類別旁邊也有一個 **＋** 按鈕，可以直接把遊戲加進該類別。
 - **設定視窗（⚙ 設定）**：標題、遊戲資料夾、壓縮檔資料夾、MTool 資料夾，以及按名稱隱藏資料夾的過濾器。
 - 支援 XUnity AutoTranslator：如果遊戲資料夾裡有 `* (Patch and Run).lnk`，就會用它來開遊戲。
+- **系列**：在遊戲上按右鍵 → **加入系列…**，可以把同一系列的遊戲按遊玩次序歸成一組。系列會在類別最上面顯示成一個可以收合的組，清單和主頁都一樣。
+- **風格（右上角 🎨）**：三種風格，各自有動態背景、程式內 logo 和程式圖示（視窗、工作列和捷徑都會跟著風格換；換風格時啟動器會自動重開）：
+  - **MiSide**：粉紅色，飄動的光暈、浮起的心心、CRT 掃描線同少少 glitch。
+  - **Cyberpunk**：霓虹黃同青色，夜景天際線、向前衝的霓虹地網格、落下的數據光線同 glitch 撕裂。
+  - **Blue Archive**：光亮的天藍色學園風，有雲、光環同閃光，仲有標題畫面：**TOUCH TO START**，然後揀或者開一個本機玩家（可以設 4–8 位數字 PIN）。
+
+  三種風格都是原創的繪圖和效果，只是參考這些遊戲的感覺，沒有用到遊戲的美術、logo、字型或聲音。
+- **玩家（Blue Archive 風格）**：玩家只存在你的電腦（`profiles.txt`）。PIN 會以雜湊儲存，但只是防止隨手打開的簡單鎖，不是真正的保安。按上面的 👤 名字可以轉玩家。
+- 動態背景只是一個細小的 canvas，最多大約每秒 60 格，啟動器不是使用中的視窗時會自動停止。
 
 ### 需求
 
@@ -115,6 +144,17 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 
 - MTool 不能從外面指定要開哪隻遊戲。按 MTool 按鈕會打開 MTool、在檔案總管選好遊戲的 exe，並複製它的路徑，你可以把它拖進去或貼上。
 - Windows 將來可能會移除 `mshta`。到時這個啟動器就需要重寫。
+- `mshta` 預設用軟件繪圖，動態背景會很慢又食 CPU。執行一次以下指令就會為 `mshta` 開啟 GPU 繪圖（刪除這個值就會還原）：
+  `reg add "HKCU\Software\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_GPU_RENDERING" /v mshta.exe /t REG_DWORD /d 1 /f`
+  想要靜態背景的話，在 `config.txt` 加一行 `live=0`。
+
+### 更新內容（2026-12-06）
+
+- 系列分組，可以用箭咀收合。
+- 風格選單：MiSide、Cyberpunk、Blue Archive 三種風格，各自有動態背景。
+- 程式內 logo 和程式圖示（視窗、工作列、捷徑）會跟著風格換。
+- Blue Archive 風格的標題畫面，有本機玩家同可選的 PIN。
+- 修正：喺設定視窗按儲存唔會再重設風格。
 
 ## License
 

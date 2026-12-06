@@ -10,7 +10,14 @@ class P {
     string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
     string dir = Path.GetDirectoryName(exe), hta = Path.ChangeExtension(exe, ".hta"), ico = Path.Combine(dir, "logo.ico");
     string appId = "LocalGameLauncher." + Path.GetFileNameWithoutExtension(exe);
+    try { // the chosen theme (config.txt theme=...) brings its own icon: logo-<theme>.ico
+      foreach (string line in File.ReadAllLines(Path.Combine(dir, "config.txt"), Encoding.UTF8)) {
+        Match m = Regex.Match(line, @"^\s*theme\s*=\s*(\w+)\s*$");
+        if (m.Success && File.Exists(Path.Combine(dir, "logo-" + m.Groups[1].Value + ".ico"))) ico = Path.Combine(dir, "logo-" + m.Groups[1].Value + ".ico");
+      }
+    } catch { }
     if (args.Length > 1 && args[0] == "/pin") { for (int i = 1; i < args.Length; i++) Shell.StampShortcut(args[i], appId, exe, ico); return; }
+    try { Shell.RestampShortcuts(exe, appId, ico); } catch { } // pinned / desktop / Start menu shortcuts follow the theme icon
 
     try { // older document modes still read this attribute; keep it absolute so it also works there
       string text = File.ReadAllText(hta, Encoding.UTF8);
@@ -74,6 +81,25 @@ static class Shell {
     link.SetPath(exe); link.SetArguments(""); link.SetWorkingDirectory(Path.GetDirectoryName(exe)); link.SetIconLocation(ico, 0);
     var ps = (IPropertyStore)link; Set(ps, 5, appId); ps.Commit();
     ((IPersistFile)link).Save(lnk, true);
+  }
+
+  [DllImport("shell32.dll")] static extern void SHChangeNotify(int e, uint f, IntPtr a, IntPtr b);
+  public static void RestampShortcuts(string exe, string appId, string ico) {
+    string[] dirs = { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
+      Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.Programs) };
+    bool changed = false;
+    foreach (string d in dirs) {
+      if (!Directory.Exists(d)) continue;
+      foreach (string lnk in Directory.GetFiles(d, "*.lnk")) {
+        var link = (IShellLinkW)new ShellLink(); ((IPersistFile)link).Load(lnk, 0);
+        var path = new StringBuilder(260); link.GetPath(path, 260, IntPtr.Zero, 0);
+        var icon = new StringBuilder(260); int ix; link.GetIconLocation(icon, 260, out ix);
+        if (string.Equals(path.ToString(), exe, StringComparison.OrdinalIgnoreCase) && !string.Equals(icon.ToString(), ico, StringComparison.OrdinalIgnoreCase)) {
+          StampShortcut(lnk, appId, exe, ico); changed = true;
+        }
+      }
+    }
+    if (changed) SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // SHCNE_ASSOCCHANGED: Explorer redraws shortcut icons
   }
 
   static void Set(IPropertyStore ps, int pid, string value) {
