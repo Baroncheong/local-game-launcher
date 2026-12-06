@@ -125,35 +125,38 @@
   html.ba #title { text-shadow:none; font-style:italic; font-weight:900; letter-spacing:1px; }
   html.ba h2 { text-shadow:none; letter-spacing:2px; font-weight:bold; }
   html.ba h2:before { content:"▍"; color:#128afa; }
-  html.ba #hello { display:none; }
   html.ba .card { border-radius:10px; overflow:hidden; border-top-width:1px; box-shadow:0 3px 10px rgba(30,90,160,.15); }
   html.ba .card:hover { box-shadow:0 8px 22px rgba(18,138,250,.35); }
   html.ba .btn { border-radius:6px; text-transform:none; }
   html.ba .play { border-radius:8px; font-style:italic; }
   html.ba .panel, html.ba .menu, html.ba #bar, html.ba #hero { border-radius:10px; box-shadow:0 6px 24px rgba(30,90,160,.2); }
   html.ba #msg { text-shadow:none; }
-  #player { display:none; margin-left:12px; font-size:13px; vertical-align:middle; cursor:pointer; color:#ffb8d6; }
-  html.ba #player { display:inline; }
-  /* login / title screen (academy theme only): title + "touch to start", then a local profile picker */
-  #login { display:none; position:fixed; left:0; top:0; width:100%; height:100%; z-index:70; text-align:center; cursor:pointer; color:#1f2d3d; }
-  #lgLogo { width:150px; height:150px; margin-top:16vh; animation:floaty 3s ease-in-out infinite; }
+  /* start screen (every theme): logo + title, a fingerprint pad in the middle; touching it plays a scan, then the library opens.
+     Purely decorative: nothing is read or stored. Colours are MiSide ones, so each theme's colour map recolours it. */
+  #login { display:none; position:fixed; left:0; top:0; width:100%; height:100%; z-index:70; text-align:center; cursor:pointer; color:#fff0f6; }
+  #lgLogo { width:110px; height:110px; margin-top:9vh; animation:floaty 3s ease-in-out infinite; }
   @keyframes floaty { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
-  #lgTitle { font-size:44px; font-weight:900; font-style:italic; color:#128afa; margin-top:10px; letter-spacing:2px; text-shadow:0 3px 0 #fff, 0 6px 18px rgba(18,138,250,.35); }
-  #lgSub { font-size:13px; letter-spacing:8px; color:#5a7896; margin-top:4px; }
-  #lgTouch { position:absolute; left:0; right:0; bottom:12vh; font-size:20px; font-weight:bold; letter-spacing:6px; color:#128afa; animation:blink 1.6s ease-in-out infinite; }
+  #lgTitle { font-size:40px; font-weight:900; font-style:italic; color:#ff5c9a; margin-top:8px; letter-spacing:2px; text-shadow:0 0 18px rgba(255,92,154,.5); }
+  html.ba #lgTitle { text-shadow:0 3px 0 #ffffff, 0 6px 18px rgba(18,138,250,.35); }
+  #lgSub { font-size:13px; letter-spacing:8px; color:#d08aa8; margin-top:4px; }
+  #fpWrap { position:relative; width:150px; height:150px; margin:6vh auto 0; border-radius:50%; color:#ff5c9a; border:2px solid rgba(255,92,154,.45);
+            background:rgba(255,92,154,.08); overflow:hidden; animation:fpPulse 2.2s ease-in-out infinite; transition:background .3s, transform .2s; }
+  #fpWrap:hover { transform:scale(1.05); background:rgba(255,92,154,.16); }
+  #fpWrap svg { width:104px; height:104px; margin-top:23px; }
+  @keyframes fpPulse { 0%, 100% { box-shadow:0 0 0 0 rgba(255,92,154,.45); } 50% { box-shadow:0 0 0 14px rgba(255,92,154,0); } }
+  #fpLine { display:none; position:absolute; left:12px; right:12px; height:3px; top:14px; background:#ff5c9a; box-shadow:0 0 12px #ff5c9a; }
+  .scan #fpLine { display:block; animation:fpScan .9s ease-in-out both; }
+  .scan #fpWrap { background:rgba(255,92,154,.22); animation:none; }
+  .scan #lgTouch { animation:none; }
+  @keyframes fpScan { 0% { top:14px; } 50% { top:132px; } 100% { top:14px; } }
+  .ok #fpWrap { background:rgba(255,92,154,.4); box-shadow:0 0 30px rgba(255,92,154,.7); }
+  #lgTouch { position:absolute; left:0; right:0; bottom:11vh; font-size:20px; font-weight:bold; letter-spacing:6px; color:#ff5c9a; animation:blink 1.6s ease-in-out infinite; }
   @keyframes blink { 0%, 100% { opacity:1; } 50% { opacity:.25; } }
-  #lgBox { display:none; width:420px; margin:6vh auto 0; background:#fff; border-radius:12px; box-shadow:0 10px 40px rgba(30,90,160,.3); text-align:left; cursor:default; overflow:hidden; animation:popIn .35s cubic-bezier(.2,.9,.3,1.4) both; }
-  #lgHead { background:#128afa; color:#ffffff;padding:12px 18px; font-size:16px; font-weight:bold; font-style:italic; letter-spacing:2px; }
-  #lgBody { padding:16px 18px 18px; font-size:14px; }
-  #lgBody input { width:100%; margin:4px 0 10px; padding:8px 10px; font-size:15px; border:1px solid #9cc9f2; border-radius:6px; background:#f5faff; color:#1f2d3d; }
-  .prof { padding:10px 14px; margin-bottom:8px; border:1px solid #cfe3f5; border-radius:8px; cursor:pointer; font-size:15px; transition:background .15s, transform .15s; }
-  .prof:hover { background:#e3f1ff; transform:translateX(4px); }
-  .prof .lock { float:right; color:#7b8ea5; }
-  #lgErr { color:#ef4f6a; height:18px; font-size:13px; }
-  .shake { animation:shake .35s; }
-  @keyframes shake { 20% { transform:translateX(-8px); } 40% { transform:translateX(8px); } 60% { transform:translateX(-5px); } 80% { transform:translateX(5px); } }
-  #lgLoad { display:none; position:absolute; left:30%; right:30%; bottom:14vh; height:6px; background:#d4eaff; border-radius:3px; overflow:hidden; }
-  #lgLoad div { height:100%; width:0; background:#128afa; animation:load .9s ease-out forwards; }
+  #lgWel { display:none; position:absolute; left:50%; top:50%; width:460px; margin:-60px 0 0 -230px; padding:28px 0; background:#150b11; border:1px solid #ffb8d6;
+           border-top:4px solid #ff5c9a; border-radius:12px; box-shadow:0 0 40px rgba(255,92,154,.45); font-size:28px; font-weight:bold; letter-spacing:3px;
+           color:#ff5c9a; animation:popIn .45s cubic-bezier(.2,.9,.3,1.4) both; }
+  #lgLoad { display:none; position:absolute; left:30%; right:30%; bottom:15vh; height:6px; background:#3d2232; border-radius:3px; overflow:hidden; }
+  #lgLoad div { height:100%; width:0; background:#ff5c9a; animation:load .9s ease-out forwards; }
   @keyframes load { to { width:100%; } }
   /* things appearing: soft pop / slide in (only right after load or going home, see pulseAnim) */
   @keyframes popIn { 0% { opacity:0; transform:translateY(14px) scale(.96); } 70% { opacity:1; transform:translateY(-3px) scale(1.01); } 100% { transform:none; } }
@@ -190,12 +193,21 @@
 <div id="bg"><canvas id="bgc"></canvas></div>
 <div id="hello"><div>歡迎返嚟 ♥</div></div>
 <div id="login" onclick="loginTouch()">
-  <img id="lgLogo" src="logo-ba.png"><div id="lgTitle"></div><div id="lgSub">GAME LIBRARY</div>
-  <div id="lgBox" onclick="window.event.cancelBubble=true"><div id="lgHead"></div><div id="lgBody"></div></div>
+  <img id="lgLogo" src="logo.png"><div id="lgTitle"></div><div id="lgSub">GAME LIBRARY</div>
+  <div id="fpWrap"><svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+    <path d="M26 20 C40 10 62 10 76 20"/>
+    <path d="M16 38 C26 18 74 14 86 38"/>
+    <path d="M18 62 C14 38 34 26 50 26 C68 26 84 38 82 60"/>
+    <path d="M26 82 C20 70 22 48 34 40 C44 33 60 34 68 44 C74 52 74 64 72 74"/>
+    <path d="M38 90 C30 78 30 60 38 52 C44 46 56 46 60 54 C64 62 62 72 64 82"/>
+    <path d="M50 92 C44 82 42 70 44 62 C46 56 54 56 54 64 C54 72 56 80 60 88"/>
+    <path d="M86 74 C90 64 90 56 88 48"/>
+  </g></svg><div id="fpLine"></div></div>
+  <div id="lgWel"></div>
   <div id="lgTouch">TOUCH TO START</div>
   <div id="lgLoad"><div></div></div>
 </div>
-<div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="player" title="轉玩家" onclick="switchPlayer()"></span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button></div>
+<div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button></div>
 <div id="themeMenu" class="menu"></div>
 <div id="main">
   <div id="side">
@@ -278,7 +290,7 @@ var SKIP_EXE = /^(UnityCrashHandler|Config|notification_helper|Setup|unins|crash
 var OTHER = "其他";
 
 // config.txt (UTF-8): title=, root=Label|Folder (repeatable), zips=, mtool=, hide= (regex of folder names to skip)
-var CFG = { title: "Game Launcher", roots: [], zips: APP + "\\Game Zips", mtool: "", hide: null, lang: "zh-TW", sort: "az", theme: "miside", live: "1", player: "" };
+var CFG = { title: "Game Launcher", roots: [], zips: APP + "\\Game Zips", mtool: "", hide: null, lang: "zh-TW", sort: "az", theme: "miside", live: "1" };
 
 // ---- interface language: the page is written in Traditional Chinese (Cantonese); text is swapped as it appears ----
 // key = original text (a "{0}" matches any text), value = [English, Simplified Chinese, Japanese]
@@ -366,22 +378,7 @@ var I18N = {
   "移出系列": ["Remove from series", "移出系列", "シリーズから外す"],
   "加遊戲入呢個系列": ["Add a game to this series", "添加游戏到此系列", "このシリーズにゲームを追加"],
   "🎨 風格": ["🎨 Theme", "🎨 风格", "🎨 テーマ"],
-  "風格": ["Theme", "风格", "テーマ"],
-  "選擇玩家": ["Choose player", "选择玩家", "プレイヤー選択"],
-  "新玩家": ["New player", "新玩家", "新しいプレイヤー"],
-  "＋ 新玩家": ["＋ New player", "＋ 新玩家", "＋ 新しいプレイヤー"],
-  "轉玩家": ["Switch player", "切换玩家", "プレイヤー切替"],
-  "（上次）": ["(last)", "（上次）", "（前回）"],
-  "輸入 PIN": ["Enter PIN", "输入 PIN", "PIN を入力"],
-  "PIN（可留空，4–8 個數字）": ["PIN (optional, 4–8 digits)", "PIN（可留空，4–8 位数字）", "PIN（任意・数字 4〜8 桁）"],
-  "確定": ["OK", "确定", "OK"],
-  "返回": ["Back", "返回", "戻る"],
-  "建立": ["Create", "创建", "作成"],
-  "PIN 唔啱，再試吓": ["Wrong PIN, try again", "PIN 不对，再试一次", "PIN が違います"],
-  "要有個名": ["Please enter a name", "请输入名字", "名前を入力してください"],
-  "PIN 要係 4–8 個數字": ["The PIN must be 4–8 digits", "PIN 必须是 4–8 位数字", "PIN は数字 4〜8 桁です"],
-  "已經有玩家叫「{0}」": ["A player called \"{0}\" already exists", "已经有玩家叫「{0}」", "「{0}」というプレイヤーはすでにいます"],
-  "歡迎返嚟，{0}": ["Welcome back, {0}", "欢迎回来，{0}", "おかえりなさい、{0}"]
+  "風格": ["Theme", "风格", "テーマ"]
 };
 var LANG_IX = { "en": 0, "zh-CN": 1, "ja": 2 }, I18N_RX = [];
 for (var k0 in I18N) if (k0.indexOf("{0}") >= 0)
@@ -763,54 +760,22 @@ function stopBg() { BG.on = false; if (BG.raf) cancelAnimationFrame(BG.raf); }
 function drawBgOnce() { if (bgInit()) bgFrame(8000); }
 function watchBg() { startBg(); setInterval(function () { var f = document.hasFocus(); if (f && !BG.on) startBg(); else if (!f && BG.on) stopBg(); }, 1000); }
 
-// ---- title / login screen (academy theme): "touch to start", then pick or create a LOCAL player profile ----
-// profiles.txt (UTF-8): name<TAB>PIN hash (empty = no PIN). Nothing leaves this PC.
-// shortcut: the PIN is a hashed local lock against casual use, not real security (profiles.txt can simply be edited).
-var PROFILES = [], LG = { stage: 0 };
-function pinHash(name, pin) { var h = 0x811c9dc5, s = "lgl|" + name + "|" + pin; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
-function loadProfiles() {
-  PROFILES = []; var p = APP + "\\profiles.txt"; if (!fso.FileExists(p)) return;
-  var a = readUtf8(p).split(/\r?\n/); for (var i = 0; i < a.length; i++) { var f = a[i].split("\t"); if (f[0]) PROFILES.push([f[0], f[1] || ""]); }
-}
-function saveProfiles() { var a = []; for (var i = 0; i < PROFILES.length; i++) a.push(PROFILES[i].join("\t")); writeUtf8(APP + "\\profiles.txt", a.join("\r\n") + "\r\n"); }
-function setPlayerLabel() { $("player").innerHTML = CFG.player ? "👤 " + esc(CFG.player) : ""; }
+// ---- start screen (every theme): touch the fingerprint (or anywhere) -> scan -> welcome pop-up -> library ----
+// Only a show: no account, nothing is read or stored. The welcome text is the #hello greeting.
+var LG = { stage: 0 };
 function showLogin() {
-  LG.stage = 0; $("lgTitle").innerText = CFG.title; $("lgBox").style.display = "none"; $("lgLoad").style.display = "none"; $("lgTouch").style.display = "";
+  LG.stage = 0; $("lgTitle").innerText = CFG.title; $("lgLogo").src = $("logo").src;
+  $("login").className = ""; $("lgWel").style.display = "none"; $("lgLoad").style.display = "none"; $("lgTouch").style.display = "";
   $("top").style.visibility = $("main").style.visibility = "hidden"; $("login").style.display = "block";
 }
-function loginTouch() { if (LG.stage) return; LG.stage = 1; $("lgTouch").style.display = "none"; loadProfiles(); if (PROFILES.length) pickList(); else newForm(); }
-function lgShow(head, body) { $("lgHead").innerText = head; $("lgBody").innerHTML = body + "<div id='lgErr'></div>"; $("lgBox").style.display = "block"; }
-function lgErr(t) { $("lgErr").innerText = t; var b = $("lgBox"); b.className = ""; setTimeout(function () { b.className = "shake"; }, 10); }
-function pickList() {
-  var h = "";
-  for (var i = 0; i < PROFILES.length; i++) h += "<div class='prof' onclick='chooseProf(" + i + ")'>" + (PROFILES[i][1] ? "<span class='lock'>🔒</span>" : "") + "👤 " + esc(PROFILES[i][0]) + (PROFILES[i][0] == CFG.player ? " <span style='color:#7b8ea5;font-size:12px'>（上次）</span>" : "") + "</div>";
-  lgShow("選擇玩家", h + "<div class='prof' style='color:#128afa' onclick='newForm()'>＋ 新玩家</div>");
+function loginTouch() {
+  if (LG.stage) return; LG.stage = 1; $("login").className = "scan";
+  setTimeout(function () {
+    $("login").className = "ok"; $("lgTouch").style.display = "none";
+    $("lgWel").innerText = $("hello").textContent.replace(/^\s+|\s+$/g, ""); $("lgWel").style.display = "block"; $("lgLoad").style.display = "block";
+    setTimeout(function () { $("login").style.display = "none"; $("top").style.visibility = $("main").style.visibility = ""; LG.stage = 2; }, 1300);
+  }, 900);
 }
-function chooseProf(i) {
-  if (!PROFILES[i][1]) return enterAs(PROFILES[i][0]);
-  lgShow(PROFILES[i][0], "輸入 PIN<input id='lgPin' type='password' maxlength='8' onkeydown='if(window.event.keyCode==13)checkPin(" + i + ")'>" +
-    "<button class='btn pink' style='margin-left:0' onclick='checkPin(" + i + ")'>確定</button><button class='btn' onclick='pickList()'>返回</button>");
-  $("lgPin").focus();
-}
-function checkPin(i) { if (pinHash(PROFILES[i][0], $("lgPin").value) == PROFILES[i][1]) enterAs(PROFILES[i][0]); else { $("lgPin").value = ""; lgErr("PIN 唔啱，再試吓"); } }
-function newForm() {
-  lgShow("新玩家", "名<input id='lgName' maxlength='20'>PIN（可留空，4–8 個數字）<input id='lgNewPin' type='password' maxlength='8' onkeydown='if(window.event.keyCode==13)createProf()'>" +
-    "<button class='btn pink' style='margin-left:0' onclick='createProf()'>建立</button>" + (PROFILES.length ? "<button class='btn' onclick='pickList()'>返回</button>" : ""));
-  $("lgName").focus();
-}
-function createProf() {
-  var n = $("lgName").value.replace(/[\t\r\n]/g, " ").replace(/^\s+|\s+$/g, ""), pin = $("lgNewPin").value;
-  if (!n) return lgErr("要有個名");
-  for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i][0] == n) return lgErr("已經有玩家叫「" + n + "」");
-  if (pin && !/^\d{4,8}$/.test(pin)) return lgErr("PIN 要係 4–8 個數字");
-  PROFILES.push([n, pin ? pinHash(n, pin) : ""]); saveProfiles(); enterAs(n);
-}
-function enterAs(name) {
-  CFG.player = name; saveCfg("player", name); setPlayerLabel();
-  $("lgBox").style.display = "none"; $("lgTitle").innerText = "歡迎返嚟，" + name; $("lgLoad").style.display = "block";
-  setTimeout(function () { $("login").style.display = "none"; $("top").style.visibility = $("main").style.visibility = ""; LG.stage = 2; }, 1000);
-}
-function switchPlayer() { showLogin(); loginTouch(); }
 
 // ---- rendering ----
 var collapsed = {}; // category label -> true; kept in window.name so it survives reloads
@@ -1187,7 +1152,6 @@ function saveSettings() {
   var roots = $("sRoots").value.split(/\r?\n/);
   for (var i = 0; i < roots.length; i++) if (/\|/.test(roots[i])) out.push("root=" + roots[i].replace(/^\s+|\s+$/g, ""));
   out.push("zips=" + v("sZips"), "mtool=" + v("sMtool"), "hide=" + v("sHide"), "lang=" + $("sLang").value, "sort=" + CFG.sort, "theme=" + CFG.theme, "live=" + CFG.live);
-  if (CFG.player) out.push("player=" + CFG.player);
   writeUtf8(APP + "\\config.txt", out.join("\r\n") + "\r\n");
   location.reload();
 }
@@ -1196,8 +1160,7 @@ try { window.moveTo(0, 0); window.resizeTo(screen.availWidth, screen.availHeight
 loadConfig(); // helper scripts read lang= from config.txt themselves (ui.ps1)
 applyTheme(); startI18n(); loadCollapsed(); scan(); buildButtons();
 // greeting only on a real start, not on the reloads after renaming / changing a cover (marker rides along in window.name)
-setPlayerLabel();
-if (collapsed["\u0001hi"]) $("hello").style.display = "none"; else { if (CFG.theme == "ba") showLogin(); collapsed["\u0001hi"] = true; var hk = []; for (var k1 in collapsed) hk.push(k1); window.name = hk.join("\n"); }
+if (collapsed["\u0001hi"]) $("hello").style.display = "none"; else { $("hello").style.display = "none"; showLogin(); collapsed["\u0001hi"] = true; var hk = []; for (var k1 in collapsed) hk.push(k1); window.name = hk.join("\n"); }
 (function () { // reopen the game that was showing before a reload
   var want = ""; try { want = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) {}
   for (var i = 0; i < games.length; i++) if (want && games[i].name == want) return showGame(i);
