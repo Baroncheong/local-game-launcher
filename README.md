@@ -28,10 +28,10 @@ The interface is available in Traditional Chinese (Cantonese, default), Simplifi
 - **Themes (🎨 top right)**: three looks, each with its own animated background, in-app logo and app icon (window, taskbar and shortcuts follow the theme; the launcher restarts to apply it):
   - **MiSide**: pink and red, drifting glow, floating hearts, CRT lines and a little glitch.
   - **Cyberpunk**: neon yellow and cyan, a night skyline, a neon floor grid rushing forward, falling data streaks and glitch tears.
-  - **Blue Archive**: a bright sky-blue academy look with clouds, halos and sparkles, plus a title screen: **TOUCH TO START**, then pick or create a local player (optional 4–8 digit PIN).
+  - **Blue Archive**: a bright sky-blue academy look with clouds, halos and sparkles.
 
   All three are original drawings and effects inspired by the look and feel of those games; no game art, logos, fonts or sounds are used.
-- **Players (Blue Archive theme)**: players live only on your PC (`profiles.txt`). The PIN is stored hashed, but it is a simple lock against casual use, not real security. Click the 👤 name at the top to switch player.
+- **Start screen**: every theme opens on a title screen with a fingerprint pad in the middle. Touch it (or anywhere) to play a scan, see a welcome message and open the library. It is only for show: nothing is read or stored.
 - The animated background is one small canvas, capped at about 60 frames a second, and it stops whenever the launcher is not the active window.
 
 ### Requirements
@@ -75,7 +75,7 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 - Series grouping with collapsible arrows.
 - Theme menu with MiSide, Cyberpunk and Blue Archive styles, each with an animated background.
 - The in-app logo and the app icon (window, taskbar, shortcuts) change with the theme.
-- Blue Archive style title screen with local player profiles and an optional PIN.
+- Start screen in every theme: touch the fingerprint (or anywhere) for a scan and a welcome message.
 - Fix: saving the Settings window no longer resets the theme.
 
 ---
@@ -106,10 +106,10 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 - **風格（右上角 🎨）**：三種風格，各自有動態背景、程式內 logo 和程式圖示（視窗、工作列和捷徑都會跟著風格換；換風格時啟動器會自動重開）：
   - **MiSide**：粉紅色，飄動的光暈、浮起的心心、CRT 掃描線同少少 glitch。
   - **Cyberpunk**：霓虹黃同青色，夜景天際線、向前衝的霓虹地網格、落下的數據光線同 glitch 撕裂。
-  - **Blue Archive**：光亮的天藍色學園風，有雲、光環同閃光，仲有標題畫面：**TOUCH TO START**，然後揀或者開一個本機玩家（可以設 4–8 位數字 PIN）。
+  - **Blue Archive**：光亮的天藍色學園風，有雲、光環同閃光。
 
   三種風格都是原創的繪圖和效果，只是參考這些遊戲的感覺，沒有用到遊戲的美術、logo、字型或聲音。
-- **玩家（Blue Archive 風格）**：玩家只存在你的電腦（`profiles.txt`）。PIN 會以雜湊儲存，但只是防止隨手打開的簡單鎖，不是真正的保安。按上面的 👤 名字可以轉玩家。
+- **開始畫面**：每個風格開機都有標題畫面，正中間有個指紋。撳指紋（或者任何地方）會播掃描動畫、彈出歡迎訊息，然後進入遊戲庫。只係裝飾，唔會讀取或者儲存任何嘢。
 - 動態背景只是一個細小的 canvas，最多大約每秒 60 格，啟動器不是使用中的視窗時會自動停止。
 
 ### 需求
@@ -153,7 +153,7 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 - 系列分組，可以用箭咀收合。
 - 風格選單：MiSide、Cyberpunk、Blue Archive 三種風格，各自有動態背景。
 - 程式內 logo 和程式圖示（視窗、工作列、捷徑）會跟著風格換。
-- Blue Archive 風格的標題畫面，有本機玩家同可選的 PIN。
+- 每個風格都有開始畫面：撳指紋（或者任何地方）會掃描再彈出歡迎訊息。
 - 修正：喺設定視窗按儲存唔會再重設風格。
 
 ## License
