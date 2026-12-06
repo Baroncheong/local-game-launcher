@@ -3,94 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>Local Game Launcher</title>
+<title>Game Launcher</title>
 <hta:application id="app" applicationname="LocalGameLauncher" border="thick" windowstate="maximize" singleinstance="yes" icon="logo.ico" contextmenu="no">
 <style>
   /* two-pane library: game list on the left, home grid or game page on the right. Neon yellow + cyan on near-black. */
   html, body { height:100%; }
-  body { margin:0; color:#e8f7ff; font-family:"Consolas","Microsoft JhengHei",monospace; overflow:hidden;
-         background:#07080c repeating-linear-gradient(0deg, rgba(0,240,255,.035) 0, rgba(0,240,255,.035) 1px, transparent 1px, transparent 3px); }
-  #top { height:56px; padding:10px 18px; box-sizing:border-box; border-bottom:1px solid #1f3a44; white-space:nowrap; overflow:hidden; }
+  body { margin:0; color:#fff0f6; font-family:"Consolas","Microsoft JhengHei",monospace; overflow:hidden;
+         background:#0e070b; }
+  #top { height:56px; padding:10px 18px; box-sizing:border-box; border-bottom:1px solid #3d2232; white-space:nowrap; overflow:hidden; }
   #top img { width:32px; height:32px; vertical-align:middle; margin-right:8px; }
-  #title { font-size:22px; font-weight:bold; color:#fcee0a; letter-spacing:3px; vertical-align:middle; margin-right:14px;
-           text-shadow:2px 0 #ff2a6d, -2px 0 #00f0ff, 0 0 12px rgba(252,238,10,.6); }
+  #title { font-size:22px; font-weight:bold; color:#ff5c9a; letter-spacing:3px; vertical-align:middle; margin-right:14px;
+           text-shadow:2px 0 #ff2a6d, -2px 0 #ffb8d6, 0 0 12px rgba(255,92,154,.6); }
   #main { position:absolute; top:56px; bottom:0; left:0; right:0; }
-  #side { position:absolute; left:0; top:0; bottom:0; width:300px; overflow-y:auto; background:#0a0c12; border-right:1px solid #1f3a44; }
+  #side { position:absolute; left:0; top:0; bottom:0; width:300px; overflow-y:auto; background:rgba(20,10,16,.82); border-right:1px solid #3d2232; }
   #content { position:absolute; left:301px; right:0; top:0; bottom:0; overflow-y:auto; padding:18px 24px; }
-  h2 { font-size:13px; color:#00f0ff; margin:22px 0 8px 4px; font-weight:normal; letter-spacing:4px; text-transform:uppercase;
-       border-bottom:1px solid #00f0ff; padding-bottom:4px; text-shadow:0 0 6px #00f0ff; }
+  h2 { font-size:13px; color:#ffb8d6; margin:22px 0 8px 4px; font-weight:normal; letter-spacing:4px; text-transform:uppercase;
+       border-bottom:1px solid #ffb8d6; padding-bottom:4px; text-shadow:0 0 6px #ffb8d6; }
   h2:before { content:"// "; color:#ff2a6d; }
-  input, textarea, select { background:#0d1018; color:#e8f7ff; border:1px solid #00f0ff; font-family:inherit; padding:5px 8px; box-sizing:border-box; }
-  #search { margin:10px; width:278px; font-size:14px; border-left:4px solid #fcee0a; }
-  #sortRow { margin:0 10px 8px; font-size:12px; color:#3d9fb0; }
+  input, textarea, select { background:#170c13; color:#fff0f6; border:1px solid #ffb8d6; font-family:inherit; padding:5px 8px; box-sizing:border-box; }
+  #search { margin:10px; width:278px; font-size:14px; border-left:4px solid #ff5c9a; }
+  #sortRow { margin:0 10px 8px; font-size:12px; color:#d08aa8; }
   #sortSel { width:200px; font-size:12px; padding:3px 6px; }
-  .btn { margin-left:6px; padding:6px 14px; background:transparent; color:#00f0ff; border:1px solid #00f0ff; cursor:pointer;
+  .btn { margin-left:6px; padding:6px 14px; background:transparent; color:#ffb8d6; border:1px solid #ffb8d6; cursor:pointer;
          font-family:inherit; letter-spacing:1px; text-transform:uppercase; }
-  .btn:hover { background:#00f0ff; color:#07080c; box-shadow:0 0 12px #00f0ff; }
-  .plus { padding:0 8px; font-size:14px; color:#fcee0a; border-color:#fcee0a; letter-spacing:0; }
-  .pink { color:#07080c; background:#fcee0a; border-color:#fcee0a; }
-  .pink:hover { background:#fff36b; box-shadow:0 0 14px #fcee0a; color:#07080c; }
+  .btn:hover { background:#ffb8d6; color:#0e070b; box-shadow:0 0 12px #ffb8d6; }
+  .plus { padding:0 8px; font-size:14px; color:#ff5c9a; border-color:#ff5c9a; letter-spacing:0; }
+  .pink { color:#0e070b; background:#ff5c9a; border-color:#ff5c9a; }
+  .pink:hover { background:#ff8ab8; box-shadow:0 0 14px #ff5c9a; color:#0e070b; }
   .danger { color:#ff2a6d; border-color:#ff2a6d; }
-  .danger:hover { background:#ff2a6d; color:#07080c; box-shadow:0 0 12px #ff2a6d; }
+  .danger:hover { background:#ff2a6d; color:#0e070b; box-shadow:0 0 12px #ff2a6d; }
   .big { padding:10px 18px; margin:4px; font-size:14px; }
-  .play { padding:14px 46px; font-size:18px; font-weight:bold; margin:0 8px 0 0; color:#06200f; background:#3ddc84; border-color:#3ddc84; letter-spacing:3px; }
-  .play:hover { background:#7dffb2; border-color:#7dffb2; color:#06200f; box-shadow:0 0 18px #3ddc84; }
-  #newbar { display:none; margin:8px 10px; padding:8px 10px; border:1px solid #fcee0a; color:#fcee0a; cursor:pointer; font-size:12px; }
-  #newbar:hover { background:#fcee0a; color:#07080c; }
+  .play { padding:14px 46px; font-size:18px; font-weight:bold; margin:0 8px 0 0; color:#2a0612; background:#ff4d7e; border-color:#ff4d7e; letter-spacing:3px; }
+  .play:hover { background:#ff86a8; border-color:#ff86a8; color:#2a0612; box-shadow:0 0 18px #ff4d7e; }
+  #newbar { display:none; margin:8px 10px; padding:8px 10px; border:1px solid #ff5c9a; color:#ff5c9a; cursor:pointer; font-size:12px; }
+  #newbar:hover { background:#ff5c9a; color:#0e070b; }
   /* sidebar */
-  .nav { padding:8px 12px; cursor:pointer; color:#fcee0a; letter-spacing:2px; font-size:13px; }
-  .cat { padding:7px 10px; margin-top:6px; cursor:pointer; color:#00f0ff; font-size:12px; letter-spacing:2px; text-transform:uppercase; background:#0f131c; border-top:1px solid #1f3a44; }
-  .cat span.n { color:#3d6b78; }
+  .nav { padding:8px 12px; cursor:pointer; color:#ff5c9a; letter-spacing:2px; font-size:13px; }
+  .cat { padding:7px 10px; margin-top:6px; cursor:pointer; color:#ffb8d6; font-size:12px; letter-spacing:2px; text-transform:uppercase; background:#1b0e16; border-top:1px solid #3d2232; }
+  .cat span.n { color:#8a5a70; }
   .cat .plus { float:right; margin:0; }
-  .item { padding:5px 10px 5px 14px; cursor:pointer; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#b9cfd8; border-left:3px solid transparent; }
+  .item { padding:5px 10px 5px 14px; cursor:pointer; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#e8c8d6; border-left:3px solid transparent; }
   .item img { width:22px; height:22px; vertical-align:middle; margin-right:8px; }
-  .item .noimg { display:inline-block; width:22px; height:22px; vertical-align:middle; margin-right:8px; background:#16202a; }
-  .item:hover, .nav:hover { background:#141a26; color:#fff; }
-  .sel { background:#16263a !important; color:#fcee0a !important; border-left-color:#fcee0a; }
+  .item .noimg { display:inline-block; width:22px; height:22px; vertical-align:middle; margin-right:8px; background:#26141e; }
+  .item:hover, .nav:hover { background:#26121e; color:#fff; }
+  .ser { padding:6px 10px 6px 12px; cursor:pointer; font-size:12px; color:#ff8fb8; letter-spacing:1px; border-left:3px solid #ff2a6d; background:#1a0c14; }
+  .ser:hover { background:#26121e; }
+  .ser .plus { float:right; margin:0; }
+  .item.sub { padding-left:28px; }
+  .serh { color:#ff8fb8; font-size:13px; margin:12px 0 2px 8px; letter-spacing:1px; }
+  .serh span.n, .ser span.n { color:#8a5a70; } .serh.other { color:#d08aa8; }
+  .sel { background:#33142a !important; color:#ff5c9a !important; border-left-color:#ff5c9a; }
   /* home grid */
   .grid { display:flex; flex-wrap:wrap; }
-  .card { width:220px; margin:7px; background:#0d1018; cursor:pointer; border:1px solid #1f3a44; border-top:3px solid #fcee0a; }
-  .card:hover { border-color:#00f0ff; border-top-color:#ff2a6d; box-shadow:0 0 16px rgba(0,240,255,.55); }
+  .card { width:220px; margin:7px; background:#170c13; cursor:pointer; border:1px solid #3d2232; border-top:3px solid #ff5c9a; }
+  .card:hover { border-color:#ffb8d6; border-top-color:#ff2a6d; box-shadow:0 0 16px rgba(255,184,214,.55); }
   .cover img { max-width:220px; max-height:165px; }
-  .cover { width:220px; height:165px; background:#050608; overflow:hidden; display:flex; align-items:center; justify-content:center;
-           text-align:center; font-size:16px; color:#3d6b78; padding:0 10px; box-sizing:border-box; }
-  .name { padding:8px; font-size:12px; height:34px; overflow:hidden; border-top:1px solid #1f3a44; }
-  .card:hover .name { color:#fcee0a; }
+  .cover { width:220px; height:165px; background:#090407; overflow:hidden; display:flex; align-items:center; justify-content:center;
+           text-align:center; font-size:16px; color:#8a5a70; padding:0 10px; box-sizing:border-box; }
+  .name { padding:8px; font-size:12px; height:34px; overflow:hidden; border-top:1px solid #3d2232; }
+  .card:hover .name { color:#ff5c9a; }
   /* game page */
-  #hero { background:#050608; border:1px solid #1f3a44; border-top:3px solid #fcee0a; text-align:center; height:340px; line-height:340px; overflow:hidden; color:#3d6b78; font-size:26px; }
+  #hero { background:#090407; border:1px solid #3d2232; border-top:3px solid #ff5c9a; text-align:center; height:340px; line-height:340px; overflow:hidden; color:#8a5a70; font-size:26px; }
   #hero img { max-width:100%; max-height:340px; vertical-align:middle; }
-  #gname { font-size:26px; color:#fcee0a; margin:16px 0 12px; letter-spacing:1px; text-shadow:0 0 10px rgba(252,238,10,.5); }
-  #bar { background:#0b0d14; border:1px solid #1f3a44; padding:14px; position:relative; }
+  #gname { font-size:26px; color:#ff5c9a; margin:16px 0 12px; letter-spacing:1px; text-shadow:0 0 10px rgba(255,92,154,.5); }
+  #bar { background:#150b11; border:1px solid #3d2232; padding:14px; position:relative; }
   .stat { display:inline-block; vertical-align:middle; margin-left:26px; }
-  .stat .k { color:#3d9fb0; font-size:11px; letter-spacing:2px; }
+  .stat .k { color:#d08aa8; font-size:11px; letter-spacing:2px; }
   .stat .v { font-size:15px; margin-top:3px; }
   #gear { position:absolute; right:14px; top:20px; }
-  .menu { display:none; position:absolute; background:#0b0d14; border:1px solid #00f0ff; border-left:3px solid #fcee0a; z-index:20; min-width:190px; box-shadow:0 0 18px rgba(0,240,255,.4); }
+  .menu { display:none; position:absolute; background:#150b11; border:1px solid #ffb8d6; border-left:3px solid #ff5c9a; z-index:20; min-width:190px; box-shadow:0 0 18px rgba(255,184,214,.4); }
   .menu div { padding:8px 18px; cursor:pointer; font-size:13px; white-space:nowrap; }
-  .menu div:hover { background:#00f0ff; color:#07080c; }
-  .menu div.sep { padding:0; height:1px; margin:4px 0; background:#1f3a44; cursor:default; }
+  .menu div:hover { background:#ffb8d6; color:#0e070b; }
+  .menu div.sep { padding:0; height:1px; margin:4px 0; background:#3d2232; cursor:default; }
   .menu div.red { color:#ff2a6d; }
-  .menu div.red:hover { background:#ff2a6d; color:#07080c; }
-  .menu div.head { color:#fcee0a; cursor:default; font-size:12px; border-bottom:1px solid #1f3a44; max-width:300px; overflow:hidden; text-overflow:ellipsis; }
-  .menu div.head:hover { background:transparent; color:#fcee0a; }
+  .menu div.red:hover { background:#ff2a6d; color:#0e070b; }
+  .menu div.head { color:#ff5c9a; cursor:default; font-size:12px; border-bottom:1px solid #3d2232; max-width:300px; overflow:hidden; text-overflow:ellipsis; }
+  .menu div.head:hover { background:transparent; color:#ff5c9a; }
   #menu { right:14px; top:58px; }
-  #desc { white-space:pre-wrap; line-height:1.6; font-size:14px; color:#cfe3ea; font-family:"Microsoft JhengHei","Segoe UI",sans-serif; }
-  #msg { color:#fcee0a; margin:8px 0 0 2px; height:18px; text-shadow:0 0 6px #fcee0a; font-size:13px; }
-  .panel { background:#0b0d14; border:1px solid #00f0ff; border-left:4px solid #fcee0a; box-shadow:0 0 24px rgba(0,240,255,.35); padding:20px; }
-  .path { color:#00f0ff; font-size:12px; word-break:break-all; }
+  #rvNote { color:#f4dbe6; } #rvSum { color:#ff5c9a; }
+  #desc { white-space:pre-wrap; line-height:1.6; font-size:14px; color:#f4dbe6; font-family:"Microsoft JhengHei","Segoe UI",sans-serif; }
+  #msg { color:#ff5c9a; margin:8px 0 0 2px; height:18px; text-shadow:0 0 6px #ff5c9a; font-size:13px; }
+  .panel { background:#150b11; border:1px solid #ffb8d6; border-left:4px solid #ff5c9a; box-shadow:0 0 24px rgba(255,184,214,.35); padding:20px; }
+  .path { color:#ffb8d6; font-size:12px; word-break:break-all; }
   .overlay { display:none; position:fixed; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,.65); z-index:30; }
-  .dtitle { font-size:18px; margin-bottom:12px; color:#fcee0a; letter-spacing:3px; }
+  .dtitle { font-size:18px; margin-bottom:12px; color:#ff5c9a; letter-spacing:3px; }
   table.rv { width:100%; border-collapse:collapse; font-size:12px; }
-  table.rv th { color:#00f0ff; text-align:left; font-weight:normal; padding:4px 6px; border-bottom:1px solid #00f0ff; }
-  table.rv td { padding:5px 6px; border-bottom:1px solid #1f3a44; vertical-align:top; }
+  table.rv th { color:#ffb8d6; text-align:left; font-weight:normal; padding:4px 6px; border-bottom:1px solid #ffb8d6; }
+  table.rv td { padding:5px 6px; border-bottom:1px solid #3d2232; vertical-align:top; }
   table.rv input.t, table.rv select { width:100%; font-size:12px; padding:3px 5px; }
-  table.rv tr.grp td { background:#101622; color:#fcee0a; }
+  table.rv tr.grp td { background:#1d0f17; color:#ff5c9a; }
   table.rv tr.grp select { width:auto; margin-left:14px; }
-  table.rv .p { color:#3d6b78; font-size:11px; word-break:break-all; }
+  table.rv .p { color:#8a5a70; font-size:11px; word-break:break-all; }
+
+  /* ---- live background + cute/glitchy motion ----
+     mshta paints in software: every continuously animated element costs CPU, so the live background is ONE small
+     <canvas> drawn by script (scaled up by CSS, paused when the window is not in front) and other effects are short bursts. */
+  #top { position:relative; z-index:1; background:rgba(14,7,11,.7); }
+  #main { z-index:1; }
+  #bg { position:fixed; left:0; top:0; width:100%; height:100%; z-index:0; pointer-events:none; background:#0e070b; }
+  #bgc { width:100%; height:100%; }
+  #title { display:inline-block; }
+  .glitch { animation:glitch .35s steps(1) 1; }
+  @keyframes glitch {
+    0% { transform:translate(-3px,1px) skewX(-8deg); text-shadow:-4px 0 #ff2a6d, 4px 0 #7ad7ff; }
+    30% { transform:translate(3px,-1px); text-shadow:4px 0 #ff2a6d, -4px 0 #7ad7ff; }
+    60% { transform:translate(-1px,0) skewX(6deg); }
+    100% { transform:none; } }
+  #top img { transition:transform .3s cubic-bezier(.3,1.8,.5,1); }
+  #top img:hover { transform:rotate(-12deg) scale(1.15); }
+  /* ---- theme menu, top right ---- */
+  #themeBtn { position:absolute; right:14px; top:11px; }
+  #themeMenu { position:fixed; right:14px; top:50px; z-index:40; }
+  #themeMenu div.on { color:#ff5c9a; }
+  /* ---- Cyberpunk theme (html.cyber): colours are swapped by script (THEMES.cyber) ---- */
+  html.cyber body { background:#07080c; }
+  html.cyber #hello { display:none; }
+  html.cyber #top { background:rgba(7,8,12,.75); }
+  html.cyber #side { background:rgba(10,12,18,.84); }
+  /* ---- bright "academy" theme (html.ba), inspired by Blue Archive's clean sky-blue UI; colours swapped by THEMES.ba ---- */
+  html.ba body { font-family:"Segoe UI","Microsoft JhengHei",sans-serif; }
+  html.ba #title { text-shadow:none; font-style:italic; font-weight:900; letter-spacing:1px; }
+  html.ba h2 { text-shadow:none; letter-spacing:2px; font-weight:bold; }
+  html.ba h2:before { content:"▍"; color:#128afa; }
+  html.ba #hello { display:none; }
+  html.ba .card { border-radius:10px; overflow:hidden; border-top-width:1px; box-shadow:0 3px 10px rgba(30,90,160,.15); }
+  html.ba .card:hover { box-shadow:0 8px 22px rgba(18,138,250,.35); }
+  html.ba .btn { border-radius:6px; text-transform:none; }
+  html.ba .play { border-radius:8px; font-style:italic; }
+  html.ba .panel, html.ba .menu, html.ba #bar, html.ba #hero { border-radius:10px; box-shadow:0 6px 24px rgba(30,90,160,.2); }
+  html.ba #msg { text-shadow:none; }
+  #player { display:none; margin-left:12px; font-size:13px; vertical-align:middle; cursor:pointer; color:#ffb8d6; }
+  html.ba #player { display:inline; }
+  /* login / title screen (academy theme only): title + "touch to start", then a local profile picker */
+  #login { display:none; position:fixed; left:0; top:0; width:100%; height:100%; z-index:70; text-align:center; cursor:pointer; color:#1f2d3d; }
+  #lgLogo { width:150px; height:150px; margin-top:16vh; animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  #lgTitle { font-size:44px; font-weight:900; font-style:italic; color:#128afa; margin-top:10px; letter-spacing:2px; text-shadow:0 3px 0 #fff, 0 6px 18px rgba(18,138,250,.35); }
+  #lgSub { font-size:13px; letter-spacing:8px; color:#5a7896; margin-top:4px; }
+  #lgTouch { position:absolute; left:0; right:0; bottom:12vh; font-size:20px; font-weight:bold; letter-spacing:6px; color:#128afa; animation:blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity:1; } 50% { opacity:.25; } }
+  #lgBox { display:none; width:420px; margin:6vh auto 0; background:#fff; border-radius:12px; box-shadow:0 10px 40px rgba(30,90,160,.3); text-align:left; cursor:default; overflow:hidden; animation:popIn .35s cubic-bezier(.2,.9,.3,1.4) both; }
+  #lgHead { background:#128afa; color:#ffffff;padding:12px 18px; font-size:16px; font-weight:bold; font-style:italic; letter-spacing:2px; }
+  #lgBody { padding:16px 18px 18px; font-size:14px; }
+  #lgBody input { width:100%; margin:4px 0 10px; padding:8px 10px; font-size:15px; border:1px solid #9cc9f2; border-radius:6px; background:#f5faff; color:#1f2d3d; }
+  .prof { padding:10px 14px; margin-bottom:8px; border:1px solid #cfe3f5; border-radius:8px; cursor:pointer; font-size:15px; transition:background .15s, transform .15s; }
+  .prof:hover { background:#e3f1ff; transform:translateX(4px); }
+  .prof .lock { float:right; color:#7b8ea5; }
+  #lgErr { color:#ef4f6a; height:18px; font-size:13px; }
+  .shake { animation:shake .35s; }
+  @keyframes shake { 20% { transform:translateX(-8px); } 40% { transform:translateX(8px); } 60% { transform:translateX(-5px); } 80% { transform:translateX(5px); } }
+  #lgLoad { display:none; position:absolute; left:30%; right:30%; bottom:14vh; height:6px; background:#d4eaff; border-radius:3px; overflow:hidden; }
+  #lgLoad div { height:100%; width:0; background:#128afa; animation:load .9s ease-out forwards; }
+  @keyframes load { to { width:100%; } }
+  /* things appearing: soft pop / slide in (only right after load or going home, see pulseAnim) */
+  @keyframes popIn { 0% { opacity:0; transform:translateY(14px) scale(.96); } 70% { opacity:1; transform:translateY(-3px) scale(1.01); } 100% { transform:none; } }
+  @keyframes slideIn { 0% { opacity:0; transform:translateX(-16px); } 100% { opacity:1; transform:none; } }
+  .anim .card { animation:popIn .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  .anim .item, .anim .ser, .anim .cat { animation:slideIn .35s ease-out both; }
+  .anim .card:nth-child(2), .anim .item:nth-child(3) { animation-delay:.04s; } .anim .card:nth-child(3), .anim .item:nth-child(4) { animation-delay:.08s; }
+  .anim .card:nth-child(4), .anim .item:nth-child(5) { animation-delay:.12s; } .anim .card:nth-child(5), .anim .item:nth-child(6) { animation-delay:.16s; }
+  .anim .card:nth-child(n+6), .anim .item:nth-child(n+7) { animation-delay:.2s; }
+  .pageIn { animation:popIn .45s cubic-bezier(.2,.9,.3,1.3) both; }
+  .card { transition:transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s; }
+  .card:hover { transform:translateY(-6px) rotate(-1deg) scale(1.03); }
+  .item { transition:padding-left .2s, background .2s; }
+  .item:hover { padding-left:20px; }
+  .item.sub:hover { padding-left:34px; }
+  .btn { transition:background .2s, color .2s, box-shadow .2s, transform .15s; }
+  .btn:active { transform:scale(.94); }
+  .play:hover { transform:scale(1.06); }
+  .menu, .panel { animation:popIn .25s cubic-bezier(.2,.9,.3,1.4) both; }
+  .overlay { animation:fadeIn .2s both; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .arr { display:inline-block; width:14px; transition:transform .2s; }
+  .shut .arr { transform:rotate(-90deg); }
+  .serh { cursor:pointer; }
+  .serh:hover { color:#fff0f6; }
+  /* greeting on start, fades away by itself */
+  #hello { position:fixed; left:0; top:0; width:100%; height:100%; z-index:60; pointer-events:none; background:#0e070b; text-align:center;
+           animation:helloOut 2.2s ease-in both; }
+  #hello div { margin-top:40vh; font-size:30px; color:#ff5c9a; letter-spacing:6px; text-shadow:0 0 18px #ff5c9a; animation:popIn .7s cubic-bezier(.2,.9,.3,1.4) both, glitch .35s 1s 1; }
+  @keyframes helloOut { 0%, 60% { opacity:1; visibility:visible; } 100% { opacity:0; visibility:hidden; } }
 </style>
 </head>
 <body>
-<div id="top"><img src="logo.png"><span id="title">Local Game Launcher</span><span id="buttons"></span></div>
+<div id="bg"><canvas id="bgc"></canvas></div>
+<div id="hello"><div>歡迎返嚟 ♥</div></div>
+<div id="login" onclick="loginTouch()">
+  <img id="lgLogo" src="logo-ba.png"><div id="lgTitle"></div><div id="lgSub">GAME LIBRARY</div>
+  <div id="lgBox" onclick="window.event.cancelBubble=true"><div id="lgHead"></div><div id="lgBody"></div></div>
+  <div id="lgTouch">TOUCH TO START</div>
+  <div id="lgLoad"><div></div></div>
+</div>
+<div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="player" title="轉玩家" onclick="switchPlayer()"></span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button></div>
+<div id="themeMenu" class="menu"></div>
 <div id="main">
   <div id="side">
     <input id="search" placeholder="搵遊戲…" onkeyup="filter()">
@@ -111,6 +217,7 @@
         <span class="stat"><div class="k">上次遊玩</div><div class="v" id="sLast"></div></span>
         <span class="stat"><div class="k">遊玩時間</div><div class="v" id="sTime"></div></span>
         <span class="stat"><div class="k">類別</div><div class="v" id="sCat"></div></span>
+        <span class="stat" id="serBox" style="display:none"><div class="k">系列</div><div class="v" id="sSer"></div></span>
         <button class="btn big" id="gear" title="檔案同設定" onclick="toggleMenu()">⚙</button>
         <div id="menu" class="menu"></div>
       </div>
@@ -137,8 +244,8 @@
 <!-- review of newly detected games -->
 <div id="review" class="overlay"><div class="panel" style="width:1100px;margin:40px auto;max-height:80%;overflow-y:auto">
   <div class="dtitle">// 自動偵測到嘅新遊戲</div>
-  <div style="font-size:13px;color:#cfe3ea;margin-bottom:10px">檢查吓有冇偵測錯。可以改名、改用邊個 exe 開、改類別，唔係遊戲嘅就唔好剔。撳「確認加入」之後先會放入遊戲庫。</div>
-  <div id="rvSum" style="font-size:15px;color:#fcee0a;margin-bottom:10px"></div>
+  <div id="rvNote" style="font-size:13px;margin-bottom:10px">檢查吓有冇偵測錯。可以改名、改用邊個 exe 開、改類別，唔係遊戲嘅就唔好剔。撳「確認加入」之後先會放入遊戲庫。</div>
+  <div id="rvSum" style="font-size:15px;margin-bottom:10px"></div>
   <table class="rv" id="rvTable"></table>
   <div style="margin-top:16px;text-align:right">
     <button class="btn big pink" onclick="saveReview()">確認加入</button>
@@ -171,7 +278,7 @@ var SKIP_EXE = /^(UnityCrashHandler|Config|notification_helper|Setup|unins|crash
 var OTHER = "其他";
 
 // config.txt (UTF-8): title=, root=Label|Folder (repeatable), zips=, mtool=, hide= (regex of folder names to skip)
-var CFG = { title: "Local Game Launcher", roots: [], zips: APP + "\\Game Zips", mtool: "", hide: null, lang: "zh-TW", sort: "az" };
+var CFG = { title: "Game Launcher", roots: [], zips: APP + "\\Game Zips", mtool: "", hide: null, lang: "zh-TW", sort: "az", theme: "miside", live: "1", player: "" };
 
 // ---- interface language: the page is written in Traditional Chinese (Cantonese); text is swapped as it appears ----
 // key = original text (a "{0}" matches any text), value = [English, Simplified Chinese, Japanese]
@@ -253,7 +360,28 @@ var I18N = {
   "名稱 A–Z": ["Name A–Z", "名称 A–Z", "名前 A–Z"],
   "最近加入": ["Recently added", "最近添加", "最近追加した順"],
   "最近玩過": ["Last played", "最近玩过", "最近プレイした順"],
-  "語言 Language": ["Language", "语言 Language", "言語 Language"]
+  "語言 Language": ["Language", "语言 Language", "言語 Language"],
+  "系列": ["SERIES", "系列", "シリーズ"],
+  "加入系列…": ["Add to series…", "加入系列…", "シリーズに追加…"],
+  "移出系列": ["Remove from series", "移出系列", "シリーズから外す"],
+  "加遊戲入呢個系列": ["Add a game to this series", "添加游戏到此系列", "このシリーズにゲームを追加"],
+  "🎨 風格": ["🎨 Theme", "🎨 风格", "🎨 テーマ"],
+  "風格": ["Theme", "风格", "テーマ"],
+  "選擇玩家": ["Choose player", "选择玩家", "プレイヤー選択"],
+  "新玩家": ["New player", "新玩家", "新しいプレイヤー"],
+  "＋ 新玩家": ["＋ New player", "＋ 新玩家", "＋ 新しいプレイヤー"],
+  "轉玩家": ["Switch player", "切换玩家", "プレイヤー切替"],
+  "（上次）": ["(last)", "（上次）", "（前回）"],
+  "輸入 PIN": ["Enter PIN", "输入 PIN", "PIN を入力"],
+  "PIN（可留空，4–8 個數字）": ["PIN (optional, 4–8 digits)", "PIN（可留空，4–8 位数字）", "PIN（任意・数字 4〜8 桁）"],
+  "確定": ["OK", "确定", "OK"],
+  "返回": ["Back", "返回", "戻る"],
+  "建立": ["Create", "创建", "作成"],
+  "PIN 唔啱，再試吓": ["Wrong PIN, try again", "PIN 不对，再试一次", "PIN が違います"],
+  "要有個名": ["Please enter a name", "请输入名字", "名前を入力してください"],
+  "PIN 要係 4–8 個數字": ["The PIN must be 4–8 digits", "PIN 必须是 4–8 位数字", "PIN は数字 4〜8 桁です"],
+  "已經有玩家叫「{0}」": ["A player called \"{0}\" already exists", "已经有玩家叫「{0}」", "「{0}」というプレイヤーはすでにいます"],
+  "歡迎返嚟，{0}": ["Welcome back, {0}", "欢迎回来，{0}", "おかえりなさい、{0}"]
 };
 var LANG_IX = { "en": 0, "zh-CN": 1, "ja": 2 }, I18N_RX = [];
 for (var k0 in I18N) if (k0.indexOf("{0}") >= 0)
@@ -411,7 +539,7 @@ function redetect(i) { // forget what was confirmed for this folder, so it is an
 }
 function rootLabel(label) { for (var r = 0; r < CFG.roots.length; r++) if (CFG.roots[r][0] == label) return r; return -1; }
 function scan() {
-  OVR = readTsv("games.txt"); VER = readTsv("versions.txt");
+  OVR = readTsv("games.txt"); VER = readTsv("versions.txt"); SER = readTsv("series.txt");
   var firstRun = !fso.FileExists(APP + "\\games.txt"), found = [], x, r;
   for (r = 0; r < CFG.roots.length; r++) {
     if (!fso.FolderExists(CFG.roots[r][1])) continue;
@@ -463,11 +591,226 @@ function sortGames() {
   for (var c = 0; c < cats.length; c++) cats[c].ids.sort(cmp);
   $("sortSel").value = f ? CFG.sort : "az";
 }
-function setSort(v) {
-  CFG.sort = v; sortGames(); filter();
+function setSort(v) { CFG.sort = v; sortGames(); filter(); saveCfg("sort", v); }
+function saveCfg(key, v) { // replace one key=value line in config.txt
   var path = APP + "\\config.txt", t = fso.FileExists(path) ? readUtf8(path) : "";
-  writeUtf8(path, t.replace(/^sort=.*(\r?\n|$)/gm, "").replace(/\s*$/, "\r\n").replace(/^\r\n/, "") + "sort=" + v + "\r\n");
+  writeUtf8(path, t.replace(new RegExp("^" + key + "=.*(\\r?\\n|$)", "gm"), "").replace(/\s*$/, "\r\n").replace(/^\r\n/, "") + key + "=" + v + "\r\n");
 }
+
+// ---- themes: "miside" (pink), "cyber" (neon yellow/cyan) and "ba" (bright sky-blue academy look, with a title/login screen) ----
+// The stylesheet is written in the MiSide colours; other themes swap them (pairs: [miside colour, theme colour], applied in order).
+var THEMES = {
+  cyber: [["#ff5c9a", "#fcee0a"], ["#ff8ab8", "#fff36b"], ["rgba(255,92,154", "rgba(252,238,10"], ["#ffb8d6", "#00f0ff"], ["rgba(255,184,214", "rgba(0,240,255"],
+    ["#ff4d7e", "#3ddc84"], ["#ff86a8", "#7dffb2"], ["#2a0612", "#06200f"], ["#3d2232", "#1f3a44"], ["#8a5a70", "#3d6b78"], ["#d08aa8", "#3d9fb0"],
+    ["#0e070b", "#07080c"], ["#140a10", "#0a0c12"], ["#1b0e16", "#0f131c"], ["#170c13", "#0d1018"], ["#150b11", "#0b0d14"], ["#33142a", "#16263a"],
+    ["#26121e", "#141a26"], ["#26141e", "#16202a"], ["#1d0f17", "#101622"], ["#090407", "#050608"], ["#1a0c14", "#0d1019"], ["#fff0f6", "#e8f7ff"],
+    ["#e8c8d6", "#b9cfd8"], ["#f4dbe6", "#cfe3ea"], ["#ff8fb8", "#00f0ff"]],
+  ba: [["#fff0f6", "#1f2d3d"], ["color:#fff;", "color:#0b2a4a;"], ["#ff5c9a", "#128afa"], ["#ff2a6d", "#ef4f6a"], ["#ffb8d6", "#3a9bec"], ["rgba(255,92,154", "rgba(18,138,250"],
+    ["rgba(255,184,214", "rgba(58,155,236"], ["#ff8ab8", "#4fb0ff"], ["#ff4d7e", "#ffd23f"], ["#ff86a8", "#ffe27a"], ["#2a0612", "#3a2a00"], ["#3d2232", "#cfe3f5"],
+    ["#8a5a70", "#7b8ea5"], ["#d08aa8", "#5a7896"], ["#0e070b", "#ffffff"], ["#170c13", "#ffffff"], ["#150b11", "#ffffff"], ["#1b0e16", "#e8f3fd"], ["#33142a", "#d4eaff"],
+    ["#26121e", "#e3f1ff"], ["#26141e", "#dbe9f6"], ["#1d0f17", "#eaf4fe"], ["#090407", "#eef5fb"], ["#1a0c14", "#f0f7ff"], ["#e8c8d6", "#34495e"], ["#f4dbe6", "#2c3e50"],
+    ["#ff8fb8", "#1679d6"], ["rgba(20,10,16,.82)", "rgba(255,255,255,.8)"], ["rgba(14,7,11,.7)", "rgba(255,255,255,.75)"], ["rgba(0,0,0,.65)", "rgba(20,60,110,.35)"]]
+};
+function applyTheme() {
+  var th = THEMES[CFG.theme] ? CFG.theme : "miside"; CFG.theme = th;
+  $("logo").src = "logo-" + th + ".png";
+  if (th != "miside") {
+    document.documentElement.className = th;
+    var old = document.getElementsByTagName("style")[0], css = old.innerHTML, map = THEMES[th];
+    for (var k = 0; k < map.length; k++) css = css.split(map[k][0]).join(map[k][1]);
+    var s = document.createElement("style"); s.type = "text/css"; s.appendChild(document.createTextNode(css));
+    old.parentNode.insertBefore(s, old); old.parentNode.removeChild(old);
+  }
+  if (CFG.live != "0") watchBg(); else drawBgOnce();
+  if (th != "ba") setInterval(glitchTitle, 6000);
+}
+function toggleThemeMenu() {
+  var m = $("themeMenu"); if (m.style.display == "block") { m.style.display = "none"; return; }
+  function it(th, label) { var on = CFG.theme == th; return "<div" + (on ? " class='on'" : "") + " onclick='setTheme(\"" + th + "\")'>" + (on ? "● " : "○ ") + label + "</div>"; }
+  m.innerHTML = "<div class='head'>風格</div>" + it("miside", "🌸 MiSide") + it("cyber", "⚡ Cyberpunk") + it("ba", "💙 Blue Archive");
+  m.style.display = "block"; window.event.cancelBubble = true;
+}
+// the window / taskbar icon is set by the exe when it starts, so a theme change restarts the launcher through it
+function setTheme(th) {
+  if (th == CFG.theme) return hideMenus();
+  saveCfg("theme", th);
+  var exe = APP + "\\" + fso.GetBaseName(decodeURIComponent(location.href.replace(/#.*$/, "").replace(/^file:\/*/i, ""))) + ".exe";
+  if (!fso.FileExists(exe)) return location.reload();
+  wsh.Run("cmd /c ping -n 2 127.0.0.1 >nul & start \"\" \"" + exe + "\"", 0, false);
+  window.close();
+}
+function glitchTitle() { var t = $("title"); t.className = "glitch"; setTimeout(function () { t.className = ""; }, 400); }
+
+// live background: ONE low-res canvas scaled up by CSS, drawn at most ~60 times a second,
+// stopped whenever the launcher window is not the active window. Each theme draws everything it needs once into
+// small sprites (BG_INIT) so a frame (BG_FRAME) is only a handful of drawImage / fillRect calls.
+var BG = { on: false, raf: 0, c: null, W: 480, H: 270, last: 0, fl: [] };
+function sprite(w, h, draw) { var s = document.createElement("canvas"); s.width = w; s.height = h; draw(s.getContext("2d"), w, h); return s; }
+function glow(rgb, a) { return sprite(128, 128, function (c, w) { var g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(" + rgb + "," + a + ")"); g.addColorStop(1, "rgba(" + rgb + ",0)"); c.fillStyle = g; c.fillRect(0, 0, w, w); }); }
+var BLOBS = [[.15, .2, .62, "255,77,141", .40, 26], [.85, .85, .56, "170,90,255", .32, 32], [.5, .45, .42, "255,184,214", .20, 22]]; // x, y, radius, rgb, alpha, period (s)
+var BG_INIT = {
+  miside: function (W, H) {
+    BG.blob = []; for (var k = 0; k < BLOBS.length; k++) BG.blob.push(glow(BLOBS[k][3], BLOBS[k][4]));
+    var ch = ["♥", "✦", "♡", "✧"]; BG.glyph = [];
+    for (k = 0; k < ch.length; k++) (function (t) { BG.glyph.push(sprite(16, 16, function (c) { c.fillStyle = "#ff8ab8"; c.font = "13px sans-serif"; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText(t, 8, 8); })); })(ch[k]);
+    BG.lines = sprite(W, H + 3, function (c, w, h) { c.fillStyle = "rgba(255,184,214,.05)"; for (var y = 0; y < h; y += 3) c.fillRect(0, y, w, 1); });
+    for (k = 0; k < 12; k++) BG.fl.push({ x: Math.random() * W, y: Math.random() * H, s: .5 + Math.random() * .5, v: 5 + Math.random() * 9, w: Math.random() * 6.28, g: k % 4 });
+  },
+  // night city: skyline against a magenta horizon, a neon floor grid rushing forward, falling data streaks, glitch tears
+  cyber: function (W, H) {
+    var hy = Math.round(H * .58); BG.hy = hy;
+    BG.sky = sprite(W, H, function (c) {
+      var g = c.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, "#05060b"); g.addColorStop(.7, "#140a24"); g.addColorStop(1, "#3a0d3c");
+      c.fillStyle = g; c.fillRect(0, 0, W, hy); c.fillStyle = "#04050a"; c.fillRect(0, hy, W, H - hy);
+      for (var x = 0; x < W;) { // skyline with a few lit windows
+        var bw = 10 + Math.random() * 22, bh = 18 + Math.random() * 70; c.fillStyle = "#0a0b16"; c.fillRect(x, hy - bh, bw, bh);
+        for (var wy = hy - bh + 4; wy < hy - 3; wy += 5) for (var wx = x + 2; wx < x + bw - 2; wx += 4)
+          if (Math.random() < .12) { c.fillStyle = Math.random() < .5 ? "rgba(252,238,10,.7)" : "rgba(0,240,255,.6)"; c.fillRect(wx, wy, 1, 1); }
+        x += bw + 1;
+      }
+      var h = c.createLinearGradient(0, hy - 10, 0, hy + 6); h.addColorStop(0, "rgba(255,42,180,0)"); h.addColorStop(.6, "rgba(255,42,180,.55)"); h.addColorStop(1, "rgba(255,42,180,0)");
+      c.fillStyle = h; c.fillRect(0, hy - 10, W, 16);
+      c.strokeStyle = "rgba(0,240,255,.35)"; c.lineWidth = 1; // floor lines converging on the vanishing point
+      for (var i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(W / 2 + i * 6, hy); c.lineTo(W / 2 + i * 70, H); c.stroke(); }
+    });
+    BG.streak = [sprite(2, 24, function (c) { var g = c.createLinearGradient(0, 0, 0, 24); g.addColorStop(0, "rgba(0,240,255,0)"); g.addColorStop(1, "rgba(0,240,255,.9)"); c.fillStyle = g; c.fillRect(0, 0, 2, 24); }),
+                 sprite(2, 24, function (c) { var g = c.createLinearGradient(0, 0, 0, 24); g.addColorStop(0, "rgba(252,238,10,0)"); g.addColorStop(1, "rgba(252,238,10,.9)"); c.fillStyle = g; c.fillRect(0, 0, 2, 24); })];
+    BG.lines = sprite(W, H + 3, function (c, w, h) { c.fillStyle = "rgba(0,240,255,.04)"; for (var y = 0; y < h; y += 3) c.fillRect(0, y, w, 1); });
+    for (var k = 0; k < 16; k++) BG.fl.push({ x: Math.random() * W, y: Math.random() * hy, v: 40 + Math.random() * 90, g: k % 2 });
+  },
+  // bright sky: soft clouds drifting at three depths, floating halo rings, twinkling sparkles, light rays
+  ba: function (W, H) {
+    BG.sky = sprite(W, H, function (c) {
+      var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#4aa8ff"); g.addColorStop(.55, "#bfe3ff"); g.addColorStop(1, "#f4fbff");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = "rgba(255,255,255,.12)";
+      for (var i = 0; i < 4; i++) { c.beginPath(); c.moveTo(W * .7 + i * 40, 0); c.lineTo(W * .7 + i * 40 + 22, 0); c.lineTo(W * .2 + i * 70 + 60, H); c.lineTo(W * .2 + i * 70, H); c.fill(); }
+    });
+    BG.cloud = [];
+    for (var n = 0; n < 3; n++) BG.cloud.push(sprite(160, 70, function (c) {
+      for (var k = 0; k < 7; k++) { var x = 25 + Math.random() * 110, y = 30 + Math.random() * 18, r = 16 + Math.random() * 18;
+        var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.7, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    }));
+    BG.halo = sprite(28, 12, function (c) { c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 2; c.beginPath(); for (var a = 0; a <= 6.3; a += .2) c[a ? "lineTo" : "moveTo"](14 + 11 * Math.cos(a), 6 + 4 * Math.sin(a)); c.stroke(); });
+    BG.spark = sprite(12, 12, function (c) { c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(6, 0); c.lineTo(7.2, 4.8); c.lineTo(12, 6); c.lineTo(7.2, 7.2); c.lineTo(6, 12); c.lineTo(4.8, 7.2); c.lineTo(0, 6); c.lineTo(4.8, 4.8); c.fill(); });
+    BG.cl = []; for (var k = 0; k < 9; k++) BG.cl.push({ x: Math.random() * (W + 160) - 160, y: H * (.35 + .6 * Math.random()), d: k % 3, g: k % 3 });
+    for (k = 0; k < 7; k++) BG.fl.push({ x: Math.random() * W, y: Math.random() * H, v: 4 + Math.random() * 6, w: Math.random() * 6.28, s: .7 + Math.random() * .6 });
+    BG.sp = []; for (k = 0; k < 14; k++) BG.sp.push({ x: Math.random() * W, y: Math.random() * H * .7, w: Math.random() * 6.28, s: .5 + Math.random() * .7 });
+  }
+};
+var BG_FRAME = {
+  miside: function (c, W, H, t, dt) {
+    c.globalAlpha = 1; c.fillStyle = "#0e070b"; c.fillRect(0, 0, W, H);
+    for (var k = 0; k < BLOBS.length; k++) {
+      var b = BLOBS[k], ph = t * 6.283 / b[5], x = (b[0] + .2 * Math.sin(ph)) * W, y = (b[1] + .15 * Math.cos(ph * .8)) * H, r = b[2] * H * (1 + .15 * Math.sin(ph * 1.3));
+      c.drawImage(BG.blob[k], x - r, y - r, 2 * r, 2 * r);
+    }
+    for (k = 0; k < BG.fl.length; k++) {
+      var f = BG.fl[k], z = 16 * f.s; f.y -= f.v * dt; if (f.y < -10) { f.y = H + 10; f.x = Math.random() * W; }
+      c.globalAlpha = .6 * Math.max(0, Math.min(1, f.y / 40, (H - f.y) / 40));
+      c.drawImage(BG.glyph[f.g], f.x + 6 * Math.sin(t * .8 + f.w), f.y, z, z);
+    }
+    c.globalAlpha = 1; c.drawImage(BG.lines, 0, -((t * 6) % 3)); // rolling CRT lines
+    if (Math.random() < .004) { c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(0, 0, W, H); } // rare flicker
+  },
+  cyber: function (c, W, H, t, dt) {
+    var hy = BG.hy, k;
+    c.globalAlpha = 1; c.drawImage(BG.sky, 0, 0);
+    c.fillStyle = "#00f0ff"; // floor lines rushing towards the viewer (squared spacing fakes perspective)
+    for (k = 0; k < 10; k++) { var p = (k + (t * .9) % 1) / 10, y = hy + (H - hy) * p * p; c.globalAlpha = .15 + .6 * p; c.fillRect(0, y, W, 1); }
+    for (k = 0; k < BG.fl.length; k++) {
+      var f = BG.fl[k]; f.y += f.v * dt; if (f.y > hy) { f.y = -24; f.x = Math.random() * W; }
+      c.globalAlpha = .55; c.drawImage(BG.streak[f.g], f.x, f.y);
+    }
+    c.globalAlpha = 1; c.drawImage(BG.lines, 0, -((t * 8) % 3));
+    if (Math.random() < .012) { // glitch tear: shift a thin slice sideways
+      var sy = Math.random() * H, sh = 3 + Math.random() * 12;
+      try { c.drawImage(c.canvas, 0, sy, W, sh, (Math.random() - .5) * 30, sy, W, sh); } catch (e) {}
+      c.globalAlpha = .25; c.fillStyle = Math.random() < .5 ? "#ff2ab4" : "#00f0ff"; c.fillRect(0, sy, W, 1);
+    }
+  },
+  ba: function (c, W, H, t, dt) {
+    var k, f;
+    c.globalAlpha = 1; c.drawImage(BG.sky, 0, 0);
+    for (k = 0; k < BG.sp.length; k++) { f = BG.sp[k]; c.globalAlpha = .25 + .55 * Math.max(0, Math.sin(t * 1.3 + f.w)); var z = 10 * f.s; c.drawImage(BG.spark, f.x, f.y, z, z); }
+    for (k = 0; k < BG.fl.length; k++) {
+      f = BG.fl[k]; f.y -= f.v * dt; if (f.y < -14) { f.y = H + 14; f.x = Math.random() * W; }
+      c.globalAlpha = .7 * Math.max(0, Math.min(1, f.y / 40)); c.drawImage(BG.halo, f.x + 8 * Math.sin(t * .6 + f.w), f.y, 28 * f.s, 12 * f.s);
+    }
+    for (var d = 0; d < 3; d++) for (k = 0; k < BG.cl.length; k++) { // far clouds first; nearer ones are bigger and faster
+      f = BG.cl[k]; if (f.d != d) continue;
+      var s = .6 + .35 * d; f.x -= (3 + 5 * d) * dt; if (f.x < -170 * s) { f.x = W + 10; f.y = H * (.35 + .6 * Math.random()); }
+      c.globalAlpha = .55 + .2 * d; c.drawImage(BG.cloud[f.g], f.x, f.y - 35 * s, 160 * s, 70 * s);
+    }
+  }
+};
+function bgInit() {
+  if (BG.c) return true;
+  var cv = $("bgc"); if (!cv.getContext) return false;
+  cv.width = BG.W; cv.height = BG.H; BG.c = cv.getContext("2d");
+  BG_INIT[CFG.theme](BG.W, BG.H);
+  return true;
+}
+function bgFrame(ts) {
+  var dt = BG.last ? Math.min(.1, (ts - BG.last) / 1000) : 0;
+  BG.last = ts;
+  BG_FRAME[CFG.theme](BG.c, BG.W, BG.H, ts / 1000, dt);
+}
+function bgLoop(ts) { if (!BG.on) return; BG.raf = requestAnimationFrame(bgLoop); if (ts - BG.last >= 15) bgFrame(ts); } // at most ~60 frames a second
+function startBg() { if (BG.on || !bgInit()) return; BG.on = true; BG.last = 0; BG.raf = requestAnimationFrame(bgLoop); }
+function stopBg() { BG.on = false; if (BG.raf) cancelAnimationFrame(BG.raf); }
+function drawBgOnce() { if (bgInit()) bgFrame(8000); }
+function watchBg() { startBg(); setInterval(function () { var f = document.hasFocus(); if (f && !BG.on) startBg(); else if (!f && BG.on) stopBg(); }, 1000); }
+
+// ---- title / login screen (academy theme): "touch to start", then pick or create a LOCAL player profile ----
+// profiles.txt (UTF-8): name<TAB>PIN hash (empty = no PIN). Nothing leaves this PC.
+// shortcut: the PIN is a hashed local lock against casual use, not real security (profiles.txt can simply be edited).
+var PROFILES = [], LG = { stage: 0 };
+function pinHash(name, pin) { var h = 0x811c9dc5, s = "lgl|" + name + "|" + pin; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
+function loadProfiles() {
+  PROFILES = []; var p = APP + "\\profiles.txt"; if (!fso.FileExists(p)) return;
+  var a = readUtf8(p).split(/\r?\n/); for (var i = 0; i < a.length; i++) { var f = a[i].split("\t"); if (f[0]) PROFILES.push([f[0], f[1] || ""]); }
+}
+function saveProfiles() { var a = []; for (var i = 0; i < PROFILES.length; i++) a.push(PROFILES[i].join("\t")); writeUtf8(APP + "\\profiles.txt", a.join("\r\n") + "\r\n"); }
+function setPlayerLabel() { $("player").innerHTML = CFG.player ? "👤 " + esc(CFG.player) : ""; }
+function showLogin() {
+  LG.stage = 0; $("lgTitle").innerText = CFG.title; $("lgBox").style.display = "none"; $("lgLoad").style.display = "none"; $("lgTouch").style.display = "";
+  $("top").style.visibility = $("main").style.visibility = "hidden"; $("login").style.display = "block";
+}
+function loginTouch() { if (LG.stage) return; LG.stage = 1; $("lgTouch").style.display = "none"; loadProfiles(); if (PROFILES.length) pickList(); else newForm(); }
+function lgShow(head, body) { $("lgHead").innerText = head; $("lgBody").innerHTML = body + "<div id='lgErr'></div>"; $("lgBox").style.display = "block"; }
+function lgErr(t) { $("lgErr").innerText = t; var b = $("lgBox"); b.className = ""; setTimeout(function () { b.className = "shake"; }, 10); }
+function pickList() {
+  var h = "";
+  for (var i = 0; i < PROFILES.length; i++) h += "<div class='prof' onclick='chooseProf(" + i + ")'>" + (PROFILES[i][1] ? "<span class='lock'>🔒</span>" : "") + "👤 " + esc(PROFILES[i][0]) + (PROFILES[i][0] == CFG.player ? " <span style='color:#7b8ea5;font-size:12px'>（上次）</span>" : "") + "</div>";
+  lgShow("選擇玩家", h + "<div class='prof' style='color:#128afa' onclick='newForm()'>＋ 新玩家</div>");
+}
+function chooseProf(i) {
+  if (!PROFILES[i][1]) return enterAs(PROFILES[i][0]);
+  lgShow(PROFILES[i][0], "輸入 PIN<input id='lgPin' type='password' maxlength='8' onkeydown='if(window.event.keyCode==13)checkPin(" + i + ")'>" +
+    "<button class='btn pink' style='margin-left:0' onclick='checkPin(" + i + ")'>確定</button><button class='btn' onclick='pickList()'>返回</button>");
+  $("lgPin").focus();
+}
+function checkPin(i) { if (pinHash(PROFILES[i][0], $("lgPin").value) == PROFILES[i][1]) enterAs(PROFILES[i][0]); else { $("lgPin").value = ""; lgErr("PIN 唔啱，再試吓"); } }
+function newForm() {
+  lgShow("新玩家", "名<input id='lgName' maxlength='20'>PIN（可留空，4–8 個數字）<input id='lgNewPin' type='password' maxlength='8' onkeydown='if(window.event.keyCode==13)createProf()'>" +
+    "<button class='btn pink' style='margin-left:0' onclick='createProf()'>建立</button>" + (PROFILES.length ? "<button class='btn' onclick='pickList()'>返回</button>" : ""));
+  $("lgName").focus();
+}
+function createProf() {
+  var n = $("lgName").value.replace(/[\t\r\n]/g, " ").replace(/^\s+|\s+$/g, ""), pin = $("lgNewPin").value;
+  if (!n) return lgErr("要有個名");
+  for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i][0] == n) return lgErr("已經有玩家叫「" + n + "」");
+  if (pin && !/^\d{4,8}$/.test(pin)) return lgErr("PIN 要係 4–8 個數字");
+  PROFILES.push([n, pin ? pinHash(n, pin) : ""]); saveProfiles(); enterAs(n);
+}
+function enterAs(name) {
+  CFG.player = name; saveCfg("player", name); setPlayerLabel();
+  $("lgBox").style.display = "none"; $("lgTitle").innerText = "歡迎返嚟，" + name; $("lgLoad").style.display = "block";
+  setTimeout(function () { $("login").style.display = "none"; $("top").style.visibility = $("main").style.visibility = ""; LG.stage = 2; }, 1000);
+}
+function switchPlayer() { showLogin(); loginTouch(); }
 
 // ---- rendering ----
 var collapsed = {}; // category label -> true; kept in window.name so it survives reloads
@@ -478,19 +821,83 @@ function toggleCat(c) {
   renderTree();
 }
 function plusBtn(cat) { return cat.root >= 0 ? "<button class='btn plus' title='加遊戲入呢欄' onclick='event.cancelBubble=true;addGame(" + cat.root + ")'>＋</button>" : ""; }
+
+// ---- series: series.txt (UTF-16) "game name<TAB>series<TAB>play order"; shown as one group per category, in play order ----
+var SER = { __order: [] }, SERN = []; // SERN: series names, index used in onclick handlers
+function serOf(g) { var s = SER[g.name]; return s && s[0] ? { name: s[0], n: parseInt(s[1], 10) || 0 } : null; }
+function seriesNames() { var o = [], seen = {}; for (var k = 0; k < SER.__order.length; k++) { var s = SER[SER.__order[k]]; if (s && s[0] && !seen[s[0]]) { seen[s[0]] = 1; o.push(s[0]); } } return o; }
+function serIx(name) { for (var k = 0; k < SERN.length; k++) if (SERN[k] == name) return k; SERN.push(name); return SERN.length - 1; }
+function matches(g, q) { var s = serOf(g); return !q || g.name.toLowerCase().indexOf(q) >= 0 || (s && s.name.toLowerCase().indexOf(q) >= 0); }
+function groupIds(ids, q) { // -> { groups: [{name, ids in play order}], loose: [ids not in a series] }
+  var groups = [], by = {}, loose = [];
+  for (var k = 0; k < ids.length; k++) {
+    var g = games[ids[k]], s = serOf(g);
+    if (!matches(g, q)) continue;
+    if (!s) { loose.push(ids[k]); continue; }
+    if (!by[s.name]) { by[s.name] = { name: s.name, ids: [] }; groups.push(by[s.name]); }
+    by[s.name].ids.push(ids[k]);
+  }
+  for (var x = 0; x < groups.length; x++) groups[x].ids.sort(function (a, b) { return serOf(games[a]).n - serOf(games[b]).n; });
+  return { groups: groups, loose: loose };
+}
+function serLabel(g) { var s = serOf(g); return s ? "#" + s.n + " " + g.name : g.name; }
+function serPlus(si) { return "<button class='btn plus' title='加遊戲入呢個系列' onclick='event.cancelBubble=true;addIntoSeries(" + si + ")'>＋</button>"; }
+function toggleSer(si) { var l = "§" + SERN[si]; if (collapsed[l]) delete collapsed[l]; else collapsed[l] = true; var a = []; for (var k in collapsed) a.push(k); window.name = a.join("\n"); filter(); }
+function arrow(open) { return "<span class='arr'>▾</span> "; } // rotated by the .shut class when closed
+function nextNum(series) { var n = 0; for (var k = 0; k < SER.__order.length; k++) { var s = SER[SER.__order[k]]; if (s && s[0] == series) n = Math.max(n, parseInt(s[1], 10) || 0); } return n + 1; }
+function setSeries(name, series, n) { // series = null takes the game out of its series
+  if (series) tsvSet(SER, name, [series, String(n)]); else tsvDel(SER, name);
+  writeTsv("series.txt", SER); filter(); if (cur >= 0) showGame(cur);
+}
+function seriesForm(sel, num) { // shared body of the two series dialogs
+  var names = seriesNames(), opts = "";
+  for (var k = 0; k < names.length; k++) opts += "<option" + (names[k] == sel ? " selected" : "") + ">" + esc(names[k]) + "</option>";
+  return "系列：<select id='srSel' style='width:100%;margin:6px 0' onchange='$(\"srNum\").value=this.value?nextNum(this.value):1'>" + opts + "<option value=''" + (names.length && sel !== "" ? "" : " selected") + ">（開新系列）</option></select>" +
+    "新系列名（揀咗「開新系列」先用）：<input id='srNew' style='width:100%;margin:6px 0'>" +
+    "第幾隻（遊玩次序）：<input id='srNum' style='width:80px;margin-top:6px' value='" + num + "'>";
+}
+function readSeriesForm() { // -> [series, order] or null
+  var name = $("srSel").value || $("srNew").value.replace(/[\t\r\n]/g, " ").replace(/^\s+|\s+$/g, "");
+  if (!name) { info("系列", "揀一個系列，或者打新系列嘅名。"); return null; }
+  return [name, parseInt($("srNum").value, 10) || nextNum(name)];
+}
+function addToSeries(i) { // from a game's menu
+  var g = games[i], s = serOf(g), names = seriesNames(), sel = s ? s.name : (names[0] || "");
+  dialog("加入系列", "<div class='path' style='margin-bottom:8px'>" + esc(g.name) + "</div>" + seriesForm(sel, s ? s.n : sel ? nextNum(sel) : 1),
+    [{ text: "儲存", cls: "pink", fn: function () { var r = readSeriesForm(); if (!r) return false; setSeries(g.name, r[0], r[1]); } }, { text: "取消" }]);
+}
+function addIntoSeries(si) { // ＋ on a series header: pick any game in the library
+  var series = SERN[si], ids = [], h = "";
+  for (var k = 0; k < games.length; k++) { var s = serOf(games[k]); if (!s || s.name != series) ids.push(k); }
+  ids.sort(function (a, b) { return games[a].name.localeCompare(games[b].name, undefined, { numeric: true, sensitivity: "base" }); });
+  for (k = 0; k < ids.length; k++) h += "<option value='" + ids[k] + "'>" + esc(games[ids[k]].name) + "</option>";
+  dialog("加遊戲入「" + series + "」", "遊戲：<select id='srGame' style='width:100%;margin:6px 0'>" + h + "</select>第幾隻（遊玩次序）：<input id='srNum' style='width:80px;margin-top:6px' value='" + nextNum(series) + "'>",
+    [{ text: "加入", cls: "pink", fn: function () { var gi = $("srGame").value; if (gi === "") return false; setSeries(games[+gi].name, series, parseInt($("srNum").value, 10) || nextNum(series)); } }, { text: "取消" }]);
+}
+
+function itemHtml(i, sub) {
+  var g = games[i];
+  return "<div class='item" + (sub ? " sub" : "") + (i == cur ? " sel" : "") + "' onclick='showGame(" + i + ")' oncontextmenu='return ctxMenu(" + i + ")' title=\"" + esc(g.name) + "\">" +
+    (g.cover ? "<img src=\"" + esc(g.cover) + "\">" : "<span class='noimg'></span>") + esc(sub ? serLabel(g) : g.name) + "</div>";
+}
+function cardHtml(i, sub) {
+  var g = games[i];
+  return "<div class='card' onclick='showGame(" + i + ")' oncontextmenu='return ctxMenu(" + i + ")' title=\"" + esc(g.target) + "\"><div class='cover'>" +
+    (g.cover ? "<img src=\"" + esc(g.cover) + "\">" : esc(g.name)) + "</div><div class='name'>" + esc(sub ? serLabel(g) : g.name) + "</div></div>";
+}
 function renderTree() {
   var q = $("search").value.toLowerCase(), h = "";
   for (var c = 0; c < cats.length; c++) {
-    var cat = cats[c], rows = "", n = 0;
-    for (var k = 0; k < cat.ids.length; k++) {
-      var i = cat.ids[k], g = games[i];
-      if (q && g.name.toLowerCase().indexOf(q) < 0) continue;
-      n++;
-      rows += "<div class='item" + (i == cur ? " sel" : "") + "' onclick='showGame(" + i + ")' oncontextmenu='return ctxMenu(" + i + ")' title=\"" + esc(g.name) + "\">" +
-        (g.cover ? "<img src=\"" + esc(g.cover) + "\">" : "<span class='noimg'></span>") + esc(g.name) + "</div>";
+    var cat = cats[c], rows = "", gr = groupIds(cat.ids, q), n = gr.loose.length, k, x;
+    for (x = 0; x < gr.groups.length; x++) {
+      var grp = gr.groups[x], si = serIx(grp.name), so = q ? true : !collapsed["§" + grp.name];
+      n += grp.ids.length;
+      rows += "<div class='ser" + (so ? "" : " shut") + "' title='撳一下收埋 / 展開' onclick='toggleSer(" + si + ")'>" + arrow() + "📚 " + esc(grp.name) + " <span class='n'>(" + grp.ids.length + ")</span>" + serPlus(si) + "</div>";
+      if (so) for (k = 0; k < grp.ids.length; k++) rows += itemHtml(grp.ids[k], true);
     }
+    for (k = 0; k < gr.loose.length; k++) rows += itemHtml(gr.loose[k], false);
     var open = q ? true : !collapsed[cat.label];
-    h += "<div class='cat' onclick='toggleCat(" + c + ")'>" + (open ? "▾ " : "▸ ") + esc(cat.label) + " <span class='n'>(" + n + ")</span>" + plusBtn(cat) + "</div>" + (open ? rows : "");
+    h += "<div class='cat" + (open ? "" : " shut") + "' onclick='toggleCat(" + c + ")'>" + arrow() + esc(cat.label) + " <span class='n'>(" + n + ")</span>" + plusBtn(cat) + "</div>" + (open ? rows : "");
   }
   $("tree").innerHTML = h;
   $("navHome").className = "nav" + (cur < 0 ? " sel" : "");
@@ -498,23 +905,28 @@ function renderTree() {
 function renderHome() {
   var q = $("search").value.toLowerCase(), h = "";
   for (var c = 0; c < cats.length; c++) {
-    var cat = cats[c], sec = "";
-    for (var k = 0; k < cat.ids.length; k++) {
-      var i = cat.ids[k], g = games[i];
-      if (q && g.name.toLowerCase().indexOf(q) < 0) continue;
-      sec += "<div class='card' onclick='showGame(" + i + ")' oncontextmenu='return ctxMenu(" + i + ")' title=\"" + esc(g.target) + "\"><div class='cover'>" +
-        (g.cover ? "<img src=\"" + esc(g.cover) + "\">" : esc(g.name)) + "</div><div class='name'>" + esc(g.name) + "</div></div>";
+    var cat = cats[c], sec = "", gr = groupIds(cat.ids, q), k, x;
+    for (x = 0; x < gr.groups.length; x++) {
+      var grp = gr.groups[x], cards = "", hi = serIx(grp.name), ho = q ? true : !collapsed["§" + grp.name];
+      if (ho) for (k = 0; k < grp.ids.length; k++) cards += cardHtml(grp.ids[k], true);
+      sec += "<div class='serh" + (ho ? "" : " shut") + "' title='撳一下收埋 / 展開' onclick='toggleSer(" + hi + ")'>" + arrow() + "📚 " + esc(grp.name) + " <span class='n'>(" + grp.ids.length + ")</span> " + serPlus(hi) + "</div><div class='grid'>" + cards + "</div>";
     }
-    if (sec || !q) h += "<h2>" + esc(cat.label) + " " + plusBtn(cat) + "</h2><div class='grid'>" + sec + "</div>";
+    var loose = "";
+    for (k = 0; k < gr.loose.length; k++) loose += cardHtml(gr.loose[k], false);
+    if (loose) sec += (gr.groups.length ? "<div class='serh other'>其他遊戲</div>" : "") + "<div class='grid'>" + loose + "</div>";
+    if (sec || !q) h += "<h2>" + esc(cat.label) + " " + plusBtn(cat) + "</h2>" + (sec || "<div class='grid'></div>");
   }
-  if (!games.length && !pending.length) h = "<p style='color:#00f0ff'>未有遊戲。撳「⚙ 設定」加遊戲資料夾，或者撳「＋ 揀 exe 加遊戲」。</p>" + h;
+  if (!games.length && !pending.length) h = "<p style='color:#ffb8d6'>未有遊戲。撳「⚙ 設定」加遊戲資料夾，或者撳「＋ 揀 exe 加遊戲」。</p>" + h;
   $("home").innerHTML = h;
 }
 function filter() { renderTree(); if (cur < 0) renderHome(); }
 
 var cur = -1; // selected game index, -1 = home
+// list/cards animate in only right after load or going home, not on every re-render (search typing, clicks)
+var animT = 0;
+function pulseAnim() { document.body.className = "anim"; clearTimeout(animT); animT = setTimeout(function () { document.body.className = ""; }, 1200); }
 function showHome() {
-  cur = -1; location.hash = "";
+  cur = -1; location.hash = ""; pulseAnim();
   $("page").style.display = "none"; $("home").style.display = ""; renderHome(); renderTree();
 }
 function fmtTime(sec) {
@@ -527,10 +939,12 @@ function showGame(i) {
   cur = i; var g = games[i];
   location.hash = encodeURIComponent(g.name); // survives the reload after changing a cover etc.
   $("home").style.display = "none"; $("page").style.display = ""; hideMenus();
+  var pg = $("page"); pg.className = ""; void pg.offsetWidth; pg.className = "pageIn"; // restart the pop-in
   $("desc").style.display = ""; $("descEdit").style.display = "none"; $("msg").innerText = "";
   $("hero").innerHTML = g.cover ? "<img src=\"" + esc(g.cover) + "\">" : esc(g.name);
   $("hero").oncontextmenu = function () { return ctxMenu(cur); };
   $("gname").innerText = g.name; $("sCat").innerText = g.cat; $("gpath").innerText = g.target;
+  var sr = serOf(g); $("serBox").style.display = sr ? "" : "none"; $("sSer").innerText = sr ? sr.name + " #" + sr.n : "";
   var vh = "";
   if (g.versions) for (var vi = 0; vi < g.versions.length; vi++) vh += "<option" + (g.versions[vi].target == g.target ? " selected" : "") + ">" + esc(g.versions[vi].label) + "</option>";
   $("verSel").innerHTML = vh; $("verBox").style.display = g.versions ? "" : "none";
@@ -539,7 +953,7 @@ function showGame(i) {
   var d = readTsv("descriptions.txt")[g.name];
   g.desc = d ? d[0].replace(/\\n/g, "\n") : "";
   $("desc").innerText = g.desc || "未有簡介。撳右邊 ⚙ →「編輯簡介」可以自己寫。";
-  $("desc").style.color = g.desc ? "" : "#3d6b78";
+  $("desc").style.color = g.desc ? "" : "#8a5a70";
   $("content").scrollTop = 0; renderTree();
 }
 
@@ -556,13 +970,15 @@ function menuHtml(i, withHead) {
   h += "<div onclick='hideMenus();changeCover(" + i + ")'>換封面</div>";
   h += "<div onclick='hideMenus();showGame(" + i + ");editDesc()'>編輯簡介</div>";
   h += "<div onclick='hideMenus();renameGame(" + i + ")'>改名</div>";
+  h += "<div onclick='hideMenus();addToSeries(" + i + ")'>加入系列…</div>";
+  if (serOf(g)) h += "<div onclick='hideMenus();setSeries(games[" + i + "].name, null)'>移出系列</div>";
   if (g.kind == "root") h += "<div onclick='hideMenus();redetect(" + i + ")'>重新分析呢個資料夾</div>";
   h += "<div class='sep'></div>";
   h += "<div onclick='hideMenus();removeGame(" + i + ")'>從遊戲庫移除</div>";
   h += "<div class='red' onclick='hideMenus();uninstallGame(" + i + ")'>解除安裝（刪除遊戲）</div>";
   return h;
 }
-function hideMenus() { $("ctx").style.display = "none"; $("menu").style.display = "none"; }
+function hideMenus() { $("ctx").style.display = "none"; $("menu").style.display = "none"; $("themeMenu").style.display = "none"; }
 function ctxMenu(i) {
   var m = $("ctx"), e = window.event;
   m.innerHTML = menuHtml(i, true); m.style.display = "block";
@@ -643,7 +1059,7 @@ function renameGame(i) {
 function moveKey(oldN, newN) {
   var exts = ["jpg", "png", "jpeg", "webp", "gif"];
   for (var x = 0; x < exts.length; x++) { var f = COVERS + oldN + "." + exts[x]; if (fso.FileExists(f) && !fso.FileExists(COVERS + newN + "." + exts[x])) fso.MoveFile(f, COVERS + newN + "." + exts[x]); }
-  var files = ["playtime.txt", "descriptions.txt"];
+  var files = ["playtime.txt", "descriptions.txt", "series.txt"];
   for (var y = 0; y < files.length; y++) { var m = readTsv(files[y]); if (m[oldN]) { var v = m[oldN]; tsvDel(m, oldN); tsvSet(m, newN, v); writeTsv(files[y], m); } }
 }
 function setExtra(exe, cols) { // cols = null removes the game from extra-games.txt
@@ -770,14 +1186,18 @@ function saveSettings() {
   var out = ["# Local Game Launcher settings (edited from the Settings window)", "title=" + v("sTitle")];
   var roots = $("sRoots").value.split(/\r?\n/);
   for (var i = 0; i < roots.length; i++) if (/\|/.test(roots[i])) out.push("root=" + roots[i].replace(/^\s+|\s+$/g, ""));
-  out.push("zips=" + v("sZips"), "mtool=" + v("sMtool"), "hide=" + v("sHide"), "lang=" + $("sLang").value, "sort=" + CFG.sort);
+  out.push("zips=" + v("sZips"), "mtool=" + v("sMtool"), "hide=" + v("sHide"), "lang=" + $("sLang").value, "sort=" + CFG.sort, "theme=" + CFG.theme, "live=" + CFG.live);
+  if (CFG.player) out.push("player=" + CFG.player);
   writeUtf8(APP + "\\config.txt", out.join("\r\n") + "\r\n");
   location.reload();
 }
 
 try { window.moveTo(0, 0); window.resizeTo(screen.availWidth, screen.availHeight); } catch (e) {}
 loadConfig(); // helper scripts read lang= from config.txt themselves (ui.ps1)
-startI18n(); loadCollapsed(); scan(); buildButtons();
+applyTheme(); startI18n(); loadCollapsed(); scan(); buildButtons();
+// greeting only on a real start, not on the reloads after renaming / changing a cover (marker rides along in window.name)
+setPlayerLabel();
+if (collapsed["\u0001hi"]) $("hello").style.display = "none"; else { if (CFG.theme == "ba") showLogin(); collapsed["\u0001hi"] = true; var hk = []; for (var k1 in collapsed) hk.push(k1); window.name = hk.join("\n"); }
 (function () { // reopen the game that was showing before a reload
   var want = ""; try { want = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) {}
   for (var i = 0; i < games.length; i++) if (want && games[i].name == want) return showGame(i);
