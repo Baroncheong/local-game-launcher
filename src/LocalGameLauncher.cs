@@ -57,6 +57,21 @@ static class Shell {
     }, IntPtr.Zero);
     return found;
   }
+  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
+  // title bar colours per theme (#RRGGBB caption, text, border); Windows 11 only, older Windows keeps its own bar
+  static readonly System.Collections.Generic.Dictionary<string, int[]> Bars = new System.Collections.Generic.Dictionary<string, int[]> {
+    { "miside", new[] { 0x3b1529, 0xffb8d6, 0xff5c9a } },
+    { "cyber",  new[] { 0x16112c, 0xfcee0a, 0x00f0ff } },
+    { "ba",     new[] { 0xffffff, 0x1f2d3d, 0x128afa } },
+  };
+  static void ColourBar(IntPtr hwnd, string ico) {
+    Match m = Regex.Match(Path.GetFileName(ico), @"^logo-(\w+)\.ico$"); int[] c;
+    if (!m.Success || !Bars.TryGetValue(m.Groups[1].Value, out c)) return;
+    for (int i = 0; i < 3; i++) { // DWMWA_CAPTION_COLOR 35, TEXT_COLOR 36, BORDER_COLOR 34; COLORREF is 0x00BBGGRR
+      int v = ((c[i] & 0xff) << 16) | (c[i] & 0xff00) | ((c[i] >> 16) & 0xff);
+      DwmSetWindowAttribute(hwnd, new[] { 35, 36, 34 }[i], ref v, 4);
+    }
+  }
   [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore store);
 
   public static void Decorate(IntPtr hwnd, string appId, string exe, string ico) {
@@ -73,6 +88,7 @@ static class Shell {
     IntPtr small = LoadImage(IntPtr.Zero, ico, 1, GetSystemMetrics(49), GetSystemMetrics(50), 0x10);
     if (big != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)1, big);
     if (small != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)0, small);
+    ColourBar(hwnd, ico);
   }
 
   public static void StampShortcut(string lnk, string appId, string exe, string ico) {
