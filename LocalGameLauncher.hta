@@ -127,6 +127,7 @@
   #winBtns #wbClose:hover { background:#c42b1c; color:white; }
   #side, #content, .panel { -ms-overflow-style:none; } /* scroll with the wheel, no visible scrollbar */
   #themeMenu { position:fixed; right:14px; top:50px; z-index:40; }
+  #addMenu { position:fixed; z-index:40; }
   #themeMenu div.on { color:#ff5c9a; }
   /* ---- Cyberpunk theme (html.cyber): colours are swapped by script (THEMES.cyber) ---- */
   html.cyber body { background:#07080c; }
@@ -232,7 +233,7 @@
   <div id="lgLoad"><div></div></div>
 </div>
 <div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button><span id="winBtns"><span title="Minimise" onclick="win('min')">&#xE921;</span><span id="wbMax" title="Maximise" onclick="win('max')">&#xE922;</span><span id="wbClose" title="Close" onclick="window.close()">&#xE8BB;</span></span></div>
-<div id="themeMenu" class="menu"></div>
+<div id="themeMenu" class="menu"></div><div id="addMenu" class="menu"></div>
 <div id="main">
   <div id="side">
     <input id="search" placeholder="搵遊戲…" onkeyup="filter()">
@@ -961,6 +962,7 @@ function menuHtml(i, withHead) {
   if (CFG.mtool) h += "<div onclick='hideMenus();runMTool(" + i + ")'>用 MTool 開</div>";
   h += "<div class='sep'></div>";
   h += "<div onclick='hideMenus();openFolder(" + i + ")'>打開檔案位置</div>";
+  h += "<div onclick='hideMenus();addFiles(" + i + ")'>＋ 加檔案入遊戲資料夾…</div>";
   h += "<div onclick='hideMenus();copyPath(" + i + ")'>複製路徑</div>";
   if (withHead) h += "<div onclick='hideMenus();showGame(" + i + ")'>內容（遊戲頁）</div>";
   h += "<div class='sep'></div>";
@@ -975,7 +977,7 @@ function menuHtml(i, withHead) {
   h += "<div class='red' onclick='hideMenus();uninstallGame(" + i + ")'>解除安裝（刪除遊戲）</div>";
   return h;
 }
-function hideMenus() { $("ctx").style.display = "none"; $("menu").style.display = "none"; $("themeMenu").style.display = "none"; }
+function hideMenus() { $("addMenu").style.display = "none"; $("ctx").style.display = "none"; $("menu").style.display = "none"; $("themeMenu").style.display = "none"; }
 function ctxMenu(i) {
   var m = $("ctx"), e = window.event;
   m.innerHTML = menuHtml(i, true); m.style.display = "block";
@@ -1027,6 +1029,7 @@ function runMTool(i) {
 }
 function openFolder(i) { shellApp.ShellExecute("explorer.exe", "/select,\"" + games[i].target + "\"", "", "open", 1); }
 function copyPath(i) { try { window.clipboardData.setData("Text", games[i].target); if (i == cur) $("msg").innerText = "已複製路徑"; } catch (e) {} }
+function addFiles(i) { ps("add-files.ps1", "-Target " + q(games[i].target) + " -Name " + q(games[i].name), false); }
 function changeCover(i) { location.hash = encodeURIComponent(games[i].name); ps("set-cover.ps1", "-Name " + q(games[i].name), false); }
 function editDesc() {
   hideMenus(); $("desc").style.display = "none"; $("descEdit").style.display = "";
@@ -1144,12 +1147,19 @@ function addGame(def) { // def: index of the category whose ＋ was clicked (pre
   for (var r = 0; r < CFG.roots.length; r++) labels.push(CFG.roots[r][0].replace(/"/g, ""));
   ps("add-game.ps1", '-Categories "' + labels.join("|") + '"' + (def >= 0 ? ' -Default "' + labels[def] + '"' : ''), false);
 }
+function toggleAddMenu() {
+  var m = $("addMenu"), e = window.event; if (m.style.display == "block") { m.style.display = "none"; return; }
+  var h = "<div class='head'>＋ 加遊戲</div>";
+  for (var r = 0; r < CFG.roots.length; r++) h += "<div onclick='hideMenus();importZip(" + r + ")'>📦 匯入 zip → " + esc(CFG.roots[r][0]) + "</div>";
+  h += "<div class='sep'></div><div onclick='hideMenus();addGame(-1)'>📄 揀 exe 加遊戲</div>";
+  var b = e.srcElement.getBoundingClientRect(); m.innerHTML = h; m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px";
+  m.style.display = "block"; e.cancelBubble = true;
+}
 function importZip(r) { ps("import.ps1", '-Root "' + CFG.roots[r][1] + '" -Zips "' + CFG.zips + '"', true); }
 function buildButtons() {
   var b = "";
   if (CFG.mtool) b += "<button class='btn pink' onclick='openMTool()'>開 MTool</button>";
-  for (var r = 0; r < CFG.roots.length; r++) b += "<button class='btn' onclick='importZip(" + r + ")'>匯入 zip → " + esc(CFG.roots[r][0]) + "</button>";
-  b += "<button class='btn' onclick='addGame(-1)'>＋ 揀 exe 加遊戲</button>";
+  b += "<button class='btn' onclick='toggleAddMenu()'>＋ 加遊戲 ▾</button>";
   b += "<button class='btn' onclick='openSettings()'>⚙ 設定</button>";
   $("buttons").innerHTML = b;
   $("mtoolBtn").style.display = CFG.mtool ? "" : "none";
