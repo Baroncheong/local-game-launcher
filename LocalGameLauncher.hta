@@ -8,7 +8,13 @@
 <style>
   /* two-pane library: game list on the left, home grid or game page on the right. Neon yellow + cyan on near-black. */
   html, body { height:100%; }
-  body { margin:0; color:#fff0f6; font-family:"Consolas","Microsoft JhengHei",monospace; overflow:hidden;
+  @font-face { font-family:"LGL Huninn"; src:url("fonts/Huninn-Regular.ttf") format("truetype"); }
+  @font-face { font-family:"LGL Rajdhani"; src:url("fonts/Rajdhani-Medium.ttf") format("truetype"); font-weight:normal; }
+  @font-face { font-family:"LGL Rajdhani"; src:url("fonts/Rajdhani-Bold.ttf") format("truetype"); font-weight:bold; }
+  @font-face { font-family:"LGL Glow"; src:url("fonts/GlowSansTC-Normal-Regular.otf") format("opentype"); font-weight:normal; }
+  @font-face { font-family:"LGL Glow"; src:url("fonts/GlowSansTC-Normal-Bold.otf") format("opentype"); font-weight:bold; }
+  /* one font per theme: MiSide = Huninn (rounded, cute), Cyberpunk = Rajdhani (the game's UI look), Blue Archive = Glow Sans (its logo font) */
+  body { margin:0; color:#fff0f6; font-family:"LGL Huninn","Microsoft JhengHei",sans-serif; overflow:hidden;
          background:#0e070b; }
   #top { height:56px; padding:10px 18px; box-sizing:border-box; border-bottom:1px solid #3d2232; white-space:nowrap; overflow:hidden; }
   #top img { width:32px; height:32px; vertical-align:middle; margin-right:8px; }
@@ -81,7 +87,7 @@
   .menu div.head:hover { background:transparent; color:#ff5c9a; }
   #menu { right:14px; top:58px; }
   #rvNote { color:#f4dbe6; } #rvSum { color:#ff5c9a; }
-  #desc { white-space:pre-wrap; line-height:1.6; font-size:14px; color:#f4dbe6; font-family:"Microsoft JhengHei","Segoe UI",sans-serif; }
+  #desc { white-space:pre-wrap; line-height:1.6; font-size:14px; color:#f4dbe6; font-family:inherit; }
   #msg { color:#ff5c9a; margin:8px 0 0 2px; height:18px; text-shadow:0 0 6px #ff5c9a; font-size:13px; }
   .panel { background:#150b11; border:1px solid #ffb8d6; border-left:4px solid #ff5c9a; box-shadow:0 0 24px rgba(255,184,214,.35); padding:20px; }
   .path { color:#ffb8d6; font-size:12px; word-break:break-all; }
@@ -112,8 +118,16 @@
   #top img { transition:transform .3s cubic-bezier(.3,1.8,.5,1); }
   #top img:hover { transform:rotate(-12deg) scale(1.15); }
   /* ---- theme menu, top right ---- */
-  #themeBtn { position:absolute; right:14px; top:11px; }
+  #themeBtn { position:absolute; right:150px; top:11px; }
+  /* no Windows title bar: our own minimise / maximise / close, top-right; the top bar drags the window */
+  #winBtns { position:absolute; right:0; top:0; }
+  #winBtns span { display:inline-block; width:44px; height:34px; line-height:34px; text-align:center; cursor:default;
+                  font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:10px; color:#e8c8d6; }
+  #winBtns span:hover { background:rgba(128,128,128,.25); }
+  #winBtns #wbClose:hover { background:#c42b1c; color:white; }
+  #side, #content, .panel { -ms-overflow-style:none; } /* scroll with the wheel, no visible scrollbar */
   #themeMenu { position:fixed; right:14px; top:50px; z-index:40; }
+  #addMenu { position:fixed; z-index:40; }
   #themeMenu div.on { color:#ff5c9a; }
   /* ---- Cyberpunk theme (html.cyber): colours are swapped by script (THEMES.cyber) ---- */
   html.cyber body { background:#07080c; }
@@ -121,8 +135,19 @@
   html.cyber #top { background:rgba(7,8,12,.75); }
   html.cyber #side { background:rgba(10,12,18,.84); }
   /* ---- bright "academy" theme (html.ba), inspired by Blue Archive's clean sky-blue UI; colours swapped by THEMES.ba ---- */
-  html.ba body { font-family:"Segoe UI","Microsoft JhengHei",sans-serif; }
+  html.ba body { font-family:"LGL Glow","Microsoft JhengHei",sans-serif; }
+  html.cyber body { font-family:"LGL Rajdhani","LGL Glow","Microsoft JhengHei",sans-serif; }
   html.ba #title { text-shadow:none; font-style:italic; font-weight:900; letter-spacing:1px; }
+  /* Chinese title lettering: Blue Archive = Glow Sans Heavy, slanted, blue then dark like its 蔚藍檔案 logo; Cyberpunk = Glow Sans Compressed */
+  @font-face { font-family:"LGL Glow Heavy"; src:url("fonts/GlowSansTC-Normal-Heavy.otf") format("opentype"); }
+  @font-face { font-family:"LGL Glow Cmp"; src:url("fonts/GlowSansTC-Compressed-Bold.otf") format("opentype"); }
+  html.ba #title, html.ba #lgTitle { font-family:"LGL Glow Heavy","LGL Glow",sans-serif; font-style:normal; font-weight:normal; display:inline-block; transform:skewX(-12deg); }
+  html.ba #title .t2, html.ba #lgTitle .t2 { color:#1f2d3d; }
+  /* game names follow the title lettering (Blue Archive slants by synthetic italic) */
+  html.ba .item, html.ba .name { font-family:"LGL Glow",sans-serif; font-weight:bold; font-style:italic; }
+  html.ba #gname, html.ba #hero, html.ba .cover { font-family:"LGL Glow Heavy","LGL Glow",sans-serif; font-style:italic; }
+  html.cyber .item, html.cyber .name, html.cyber #gname, html.cyber #hero, html.cyber .cover { font-family:"LGL Rajdhani","LGL Glow Cmp",sans-serif; letter-spacing:1px; }
+  html.cyber #title, html.cyber #lgTitle { font-family:"LGL Glow Cmp","LGL Rajdhani",sans-serif; font-style:normal; letter-spacing:2px; }
   html.ba h2 { text-shadow:none; letter-spacing:2px; font-weight:bold; }
   html.ba h2:before { content:"▍"; color:#128afa; }
   html.ba .card { border-radius:10px; overflow:hidden; border-top-width:1px; box-shadow:0 3px 10px rgba(30,90,160,.15); }
@@ -207,8 +232,8 @@
   <div id="lgTouch">TOUCH TO START</div>
   <div id="lgLoad"><div></div></div>
 </div>
-<div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button></div>
-<div id="themeMenu" class="menu"></div>
+<div id="top"><img id="logo" src="logo.png"><span id="title">Game Launcher</span><span id="buttons"></span><button class="btn" id="themeBtn" title="風格" onclick="toggleThemeMenu()">🎨 風格</button><span id="winBtns"><span title="Minimise" onclick="win('min')">&#xE921;</span><span id="wbMax" title="Maximise" onclick="win('max')">&#xE922;</span><span id="wbClose" title="Close" onclick="window.close()">&#xE8BB;</span></span></div>
+<div id="themeMenu" class="menu"></div><div id="addMenu" class="menu"></div>
 <div id="main">
   <div id="side">
     <input id="search" placeholder="搵遊戲…" onkeyup="filter()">
@@ -628,14 +653,22 @@ function toggleThemeMenu() {
   m.style.display = "block"; window.event.cancelBubble = true;
 }
 // the window / taskbar icon is set by the exe when it starts, so a theme change restarts the launcher through it
+function exePath() { return APP + "\\" + fso.GetBaseName(decodeURIComponent(location.href.replace(/#.*$/, "").replace(/^file:\/*/i, ""))) + ".exe"; }
+// the window has no Windows title bar (the exe removes it): the exe minimises / maximises it and starts a native drag (keeps snapping)
+function win(cmd) { var exe = exePath(); if (fso.FileExists(exe)) wsh.Run('"' + exe + '" /win ' + cmd, 0, false); }
+function onTopBar(t) { for (; t && t.id != "top"; t = t.parentNode) if (t.tagName == "BUTTON" || t.tagName == "INPUT" || t.id == "winBtns") return false; return !!t; }
+document.onmousedown = function () { var e = window.event; if (e.button != 2 && e.button != 4 && onTopBar(e.srcElement)) win("move"); };
+document.ondblclick = function () { if (onTopBar(window.event.srcElement)) win("max"); };
+window.onresize = function () { var m = document.documentElement.clientWidth >= screen.availWidth && window.screenTop <= 0; $("wbMax").innerHTML = m ? "&#xE923;" : "&#xE922;"; $("wbMax").title = m ? "Restore" : "Maximise"; };
 function setTheme(th) {
   if (th == CFG.theme) return hideMenus();
   saveCfg("theme", th);
-  var exe = APP + "\\" + fso.GetBaseName(decodeURIComponent(location.href.replace(/#.*$/, "").replace(/^file:\/*/i, ""))) + ".exe";
+  var exe = exePath();
   if (!fso.FileExists(exe)) return location.reload();
   wsh.Run("cmd /c ping -n 2 127.0.0.1 >nul & start \"\" \"" + exe + "\"", 0, false);
   window.close();
 }
+function titleHtml(t) { var h = Math.ceil(t.length / 2); return esc(t.slice(0, h)) + '<span class="t2">' + esc(t.slice(h)) + "</span>"; } // 2nd half styled per theme
 function glitchTitle() { var t = $("title"); t.className = "glitch"; setTimeout(function () { t.className = ""; }, 400); }
 
 // live background: ONE low-res canvas scaled up by CSS, drawn at most ~60 times a second,
@@ -764,7 +797,7 @@ function watchBg() { startBg(); setInterval(function () { var f = document.hasFo
 // Only a show: no account, nothing is read or stored. The welcome text is the #hello greeting.
 var LG = { stage: 0 };
 function showLogin() {
-  LG.stage = 0; $("lgTitle").innerText = CFG.title; $("lgLogo").src = $("logo").src;
+  LG.stage = 0; $("lgTitle").innerHTML = titleHtml(CFG.title); $("lgLogo").src = $("logo").src;
   $("login").className = ""; $("lgWel").style.display = "none"; $("lgLoad").style.display = "none"; $("lgTouch").style.display = "";
   $("top").style.visibility = $("main").style.visibility = "hidden"; $("login").style.display = "block";
 }
@@ -929,6 +962,7 @@ function menuHtml(i, withHead) {
   if (CFG.mtool) h += "<div onclick='hideMenus();runMTool(" + i + ")'>用 MTool 開</div>";
   h += "<div class='sep'></div>";
   h += "<div onclick='hideMenus();openFolder(" + i + ")'>打開檔案位置</div>";
+  h += "<div onclick='hideMenus();addFiles(" + i + ")'>＋ 加檔案入遊戲資料夾…</div>";
   h += "<div onclick='hideMenus();copyPath(" + i + ")'>複製路徑</div>";
   if (withHead) h += "<div onclick='hideMenus();showGame(" + i + ")'>內容（遊戲頁）</div>";
   h += "<div class='sep'></div>";
@@ -943,7 +977,7 @@ function menuHtml(i, withHead) {
   h += "<div class='red' onclick='hideMenus();uninstallGame(" + i + ")'>解除安裝（刪除遊戲）</div>";
   return h;
 }
-function hideMenus() { $("ctx").style.display = "none"; $("menu").style.display = "none"; $("themeMenu").style.display = "none"; }
+function hideMenus() { $("addMenu").style.display = "none"; $("ctx").style.display = "none"; $("menu").style.display = "none"; $("themeMenu").style.display = "none"; }
 function ctxMenu(i) {
   var m = $("ctx"), e = window.event;
   m.innerHTML = menuHtml(i, true); m.style.display = "block";
@@ -995,6 +1029,7 @@ function runMTool(i) {
 }
 function openFolder(i) { shellApp.ShellExecute("explorer.exe", "/select,\"" + games[i].target + "\"", "", "open", 1); }
 function copyPath(i) { try { window.clipboardData.setData("Text", games[i].target); if (i == cur) $("msg").innerText = "已複製路徑"; } catch (e) {} }
+function addFiles(i) { ps("add-files.ps1", "-Target " + q(games[i].target) + " -Name " + q(games[i].name), false); }
 function changeCover(i) { location.hash = encodeURIComponent(games[i].name); ps("set-cover.ps1", "-Name " + q(games[i].name), false); }
 function editDesc() {
   hideMenus(); $("desc").style.display = "none"; $("descEdit").style.display = "";
@@ -1112,16 +1147,23 @@ function addGame(def) { // def: index of the category whose ＋ was clicked (pre
   for (var r = 0; r < CFG.roots.length; r++) labels.push(CFG.roots[r][0].replace(/"/g, ""));
   ps("add-game.ps1", '-Categories "' + labels.join("|") + '"' + (def >= 0 ? ' -Default "' + labels[def] + '"' : ''), false);
 }
+function toggleAddMenu() {
+  var m = $("addMenu"), e = window.event; if (m.style.display == "block") { m.style.display = "none"; return; }
+  var h = "<div class='head'>＋ 加遊戲</div>";
+  for (var r = 0; r < CFG.roots.length; r++) h += "<div onclick='hideMenus();importZip(" + r + ")'>📦 匯入 zip → " + esc(CFG.roots[r][0]) + "</div>";
+  h += "<div class='sep'></div><div onclick='hideMenus();addGame(-1)'>📄 揀 exe 加遊戲</div>";
+  var b = e.srcElement.getBoundingClientRect(); m.innerHTML = h; m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px";
+  m.style.display = "block"; e.cancelBubble = true;
+}
 function importZip(r) { ps("import.ps1", '-Root "' + CFG.roots[r][1] + '" -Zips "' + CFG.zips + '"', true); }
 function buildButtons() {
   var b = "";
   if (CFG.mtool) b += "<button class='btn pink' onclick='openMTool()'>開 MTool</button>";
-  for (var r = 0; r < CFG.roots.length; r++) b += "<button class='btn' onclick='importZip(" + r + ")'>匯入 zip → " + esc(CFG.roots[r][0]) + "</button>";
-  b += "<button class='btn' onclick='addGame(-1)'>＋ 揀 exe 加遊戲</button>";
+  b += "<button class='btn' onclick='toggleAddMenu()'>＋ 加遊戲 ▾</button>";
   b += "<button class='btn' onclick='openSettings()'>⚙ 設定</button>";
   $("buttons").innerHTML = b;
   $("mtoolBtn").style.display = CFG.mtool ? "" : "none";
-  $("title").innerText = document.title = CFG.title;
+  $("title").innerHTML = titleHtml(document.title = CFG.title);
 }
 
 // ---- settings ----
