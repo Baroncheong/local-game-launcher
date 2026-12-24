@@ -7,6 +7,7 @@ using System.Runtime.InteropServices; using System.Text.RegularExpressions;
 class P {
   [STAThread]
   static void Main(string[] args) {
+    if (args.Length == 2 && args[0] == "/win") { Shell.Win(args[1]); return; } // the launcher's own min / max / drag buttons
     string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
     string dir = Path.GetDirectoryName(exe), hta = Path.ChangeExtension(exe, ".hta"), ico = Path.Combine(dir, "logo.ico");
     string appId = "LocalGameLauncher." + Path.GetFileNameWithoutExtension(exe);
@@ -46,6 +47,23 @@ static class Shell {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
 
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+  [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+  // acts on the launcher window the user just clicked (it is the foreground window)
+  public static void Win(string cmd) {
+    IntPtr h = GetForegroundWindow(); var cls = new StringBuilder(256); GetClassName(h, cls, 256);
+    if (cls.ToString() != "HTML Application Host Window Class") return;
+    if (cmd == "min") ShowWindow(h, 6);
+    else if (cmd == "max") ShowWindow(h, IsZoomed(h) ? 9 : 3);
+    else if (cmd == "move" && GetAsyncKeyState(1) < 0) PostMessage(h, 0x112, (IntPtr)0xF012, IntPtr.Zero); // SC_MOVE|HTCAPTION: native drag + snap
+  }
   public static IntPtr FindVisibleWindow(int pid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows((h, l) => {
@@ -89,6 +107,11 @@ static class Shell {
     if (big != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)1, big);
     if (small != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)0, small);
     ColourBar(hwnd, ico);
+    // no Windows title bar (mshta ignores caption="no" in modern document modes): keep the resizable frame, drop the caption;
+    // the page draws its own minimise / maximise / close and drags via "/win move"
+    SetWindowLong(hwnd, -16, GetWindowLong(hwnd, -16) & ~0x00C00000);
+    SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0027); // FRAMECHANGED | NOMOVE | NOSIZE | NOZORDER
+    if (IsWindowVisible(hwnd) && !IsIconic(hwnd)) ShowWindow(hwnd, 3); // the launcher opens maximised; that also pushes the thin top frame edge off screen
   }
 
   public static void StampShortcut(string lnk, string appId, string exe, string ico) {
