@@ -135,8 +135,14 @@
   html.cyber #side { background:rgba(10,12,18,.84); }
   /* ---- bright "academy" theme (html.ba), inspired by Blue Archive's clean sky-blue UI; colours swapped by THEMES.ba ---- */
   html.ba body { font-family:"LGL Glow","Microsoft JhengHei",sans-serif; }
-  html.cyber body { font-family:"LGL Rajdhani","Microsoft JhengHei UI","Microsoft JhengHei",sans-serif; }
+  html.cyber body { font-family:"LGL Rajdhani","LGL Glow","Microsoft JhengHei",sans-serif; }
   html.ba #title { text-shadow:none; font-style:italic; font-weight:900; letter-spacing:1px; }
+  /* Chinese title lettering: Blue Archive = Glow Sans Heavy, slanted, blue then dark like its 蔚藍檔案 logo; Cyberpunk = Glow Sans Compressed */
+  @font-face { font-family:"LGL Glow Heavy"; src:url("fonts/GlowSansTC-Normal-Heavy.otf") format("opentype"); }
+  @font-face { font-family:"LGL Glow Cmp"; src:url("fonts/GlowSansTC-Compressed-Bold.otf") format("opentype"); }
+  html.ba #title, html.ba #lgTitle { font-family:"LGL Glow Heavy","LGL Glow",sans-serif; font-style:normal; font-weight:normal; display:inline-block; transform:skewX(-12deg); }
+  html.ba #title .t2, html.ba #lgTitle .t2 { color:#1f2d3d; }
+  html.cyber #title, html.cyber #lgTitle { font-family:"LGL Glow Cmp","LGL Rajdhani",sans-serif; font-style:normal; letter-spacing:2px; }
   html.ba h2 { text-shadow:none; letter-spacing:2px; font-weight:bold; }
   html.ba h2:before { content:"▍"; color:#128afa; }
   html.ba .card { border-radius:10px; overflow:hidden; border-top-width:1px; box-shadow:0 3px 10px rgba(30,90,160,.15); }
@@ -657,6 +663,7 @@ function setTheme(th) {
   wsh.Run("cmd /c ping -n 2 127.0.0.1 >nul & start \"\" \"" + exe + "\"", 0, false);
   window.close();
 }
+function titleHtml(t) { var h = Math.ceil(t.length / 2); return esc(t.slice(0, h)) + '<span class="t2">' + esc(t.slice(h)) + "</span>"; } // 2nd half styled per theme
 function glitchTitle() { var t = $("title"); t.className = "glitch"; setTimeout(function () { t.className = ""; }, 400); }
 
 // live background: ONE low-res canvas scaled up by CSS, drawn at most ~60 times a second,
@@ -785,7 +792,7 @@ function watchBg() { startBg(); setInterval(function () { var f = document.hasFo
 // Only a show: no account, nothing is read or stored. The welcome text is the #hello greeting.
 var LG = { stage: 0 };
 function showLogin() {
-  LG.stage = 0; $("lgTitle").innerText = CFG.title; $("lgLogo").src = $("logo").src;
+  LG.stage = 0; $("lgTitle").innerHTML = titleHtml(CFG.title); $("lgLogo").src = $("logo").src;
   $("login").className = ""; $("lgWel").style.display = "none"; $("lgLoad").style.display = "none"; $("lgTouch").style.display = "";
   $("top").style.visibility = $("main").style.visibility = "hidden"; $("login").style.display = "block";
 }
@@ -1142,7 +1149,7 @@ function buildButtons() {
   b += "<button class='btn' onclick='openSettings()'>⚙ 設定</button>";
   $("buttons").innerHTML = b;
   $("mtoolBtn").style.display = CFG.mtool ? "" : "none";
-  $("title").innerText = document.title = CFG.title;
+  $("title").innerHTML = titleHtml(document.title = CFG.title);
 }
 
 // ---- settings ----

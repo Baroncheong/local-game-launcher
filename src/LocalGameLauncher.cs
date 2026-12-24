@@ -56,13 +56,18 @@ static class Shell {
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+  struct POINT { public int x, y; }
+  [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
   // acts on the launcher window the user just clicked (it is the foreground window)
   public static void Win(string cmd) {
     IntPtr h = GetForegroundWindow(); var cls = new StringBuilder(256); GetClassName(h, cls, 256);
     if (cls.ToString() != "HTML Application Host Window Class") return;
     if (cmd == "min") ShowWindow(h, 6);
     else if (cmd == "max") ShowWindow(h, IsZoomed(h) ? 9 : 3);
-    else if (cmd == "move" && GetAsyncKeyState(1) < 0) PostMessage(h, 0x112, (IntPtr)0xF012, IntPtr.Zero); // SC_MOVE|HTCAPTION: native drag + snap
+    else if (cmd == "move" && GetAsyncKeyState(1) < 0) { // act as a press on a title bar: native drag, snap, and drag-to-restore when maximised (SC_MOVE can't move a maximised window)
+      POINT pt; GetCursorPos(out pt);
+      PostMessage(h, 0xA1, (IntPtr)2, (IntPtr)((pt.y << 16) | (pt.x & 0xffff))); // WM_NCLBUTTONDOWN, HTCAPTION
+    }
   }
   public static IntPtr FindVisibleWindow(int pid) {
     IntPtr found = IntPtr.Zero;
