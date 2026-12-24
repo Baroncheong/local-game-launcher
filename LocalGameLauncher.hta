@@ -1151,9 +1151,18 @@ function toggleAddMenu() {
   var m = $("addMenu"), e = window.event; if (m.style.display == "block") { m.style.display = "none"; return; }
   var h = "<div class='head'>＋ 加遊戲</div>";
   for (var r = 0; r < CFG.roots.length; r++) h += "<div onclick='hideMenus();importZip(" + r + ")'>📦 匯入 zip → " + esc(CFG.roots[r][0]) + "</div>";
+  for (var r = 0; r < CFG.roots.length; r++) h += "<div onclick='hideMenus();addGameFolder(" + r + ")'>📁 加遊戲資料夾 → " + esc(CFG.roots[r][0]) + "</div>";
   h += "<div class='sep'></div><div onclick='hideMenus();addGame(-1)'>📄 揀 exe 加遊戲</div>";
   var b = e.srcElement.getBoundingClientRect(); m.innerHTML = h; m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px";
   m.style.display = "block"; e.cancelBubble = true;
+}
+// copies a whole game folder into a category folder (the original stays); the rescan then finds it
+function addGameFolder(r) {
+  var src = browse(), name = src ? fso.GetFileName(src) : ""; if (!name) return; // nothing picked, or a whole drive
+  var dest = CFG.roots[r][1] + "\\" + name;
+  function go() { wsh.Run('robocopy "' + src + '" "' + dest + '" /E /NFL /NDL /NJH', 1, true); location.reload(); }
+  if (!fso.FolderExists(dest)) return go();
+  dialog("加遊戲資料夾", "「" + esc(name) + "」已經喺 " + esc(CFG.roots[r][0]) + " 入面。<br>要將新嘅檔案抄入去，同名嘅取代嗎？", [{ text: "抄入去", cls: "pink", fn: go }, { text: "取消" }]);
 }
 function importZip(r) { ps("import.ps1", '-Root "' + CFG.roots[r][1] + '" -Zips "' + CFG.zips + '"', true); }
 function buildButtons() {
