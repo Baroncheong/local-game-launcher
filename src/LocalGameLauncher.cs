@@ -61,7 +61,9 @@ static class Shell {
   // acts on the launcher window the user just clicked (it is the foreground window)
   public static void Win(string cmd) {
     IntPtr h = GetForegroundWindow(); var cls = new StringBuilder(256); GetClassName(h, cls, 256);
-    if (cls.ToString() != "HTML Application Host Window Class") return;
+    // mshta also owns a hidden window of the same class; once the launcher is minimised it can be the foreground one,
+    // and ShowWindow on it would show it on the desktop as a small empty title bar
+    if (cls.ToString() != "HTML Application Host Window Class" || !IsWindowVisible(h) || IsIconic(h)) return;
     if (cmd == "min") ShowWindow(h, 6);
     else if (cmd == "max") ShowWindow(h, IsZoomed(h) ? 9 : 3);
     else if (cmd == "move" && GetAsyncKeyState(1) < 0) { // act as a press on a title bar: native drag, snap, and drag-to-restore when maximised (SC_MOVE can't move a maximised window)
