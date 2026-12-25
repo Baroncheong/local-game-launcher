@@ -809,7 +809,7 @@ function loginTouch() {
   setTimeout(function () {
     $("login").className = "ok"; $("lgTouch").style.display = "none";
     $("lgWel").innerText = $("hello").textContent.replace(/^\s+|\s+$/g, ""); $("lgWel").style.display = "block"; $("lgLoad").style.display = "block";
-    setTimeout(function () { $("login").style.display = "none"; $("top").style.visibility = $("main").style.visibility = ""; LG.stage = 2; }, 1300);
+    setTimeout(function () { $("login").style.display = "none"; $("top").style.visibility = $("main").style.visibility = ""; LG.stage = 2; if (pending.length) openReview(); }, 1300);
   }, 900);
 }
 
@@ -1225,7 +1225,7 @@ if (collapsed["\u0001hi"]) $("hello").style.display = "none"; else { $("hello").
   for (var i = 0; i < games.length; i++) if (want && games[i].name == want) return showGame(i);
   showHome();
 })();
-if (pending.length) openReview();
+if (pending.length && $("login").style.display != "block") openReview(); // on a real start loginTouch opens it once the start screen is gone
 </script>
 </body>
 </html>
