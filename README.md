@@ -51,7 +51,7 @@ The interface is available in Traditional Chinese (Cantonese, default), Simplifi
 4. Optional: right-click the exe and choose **Show more options → Pin to taskbar**. So that the open launcher stacks on that pinned icon, run this once afterwards (put in your own shortcut path):
    `LocalGameLauncher.exe /pin "%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\LocalGameLauncher.lnk"`
 
-Your settings (`config.txt`), the list of added games (`extra-games.txt`), play time (`playtime.txt`), descriptions (`descriptions.txt`), your covers and your archives stay on your PC. They are git-ignored.
+Your settings (`config.txt`), the list of added games (`extra-games.txt`), play time (`playtime.txt`), descriptions (`descriptions.txt`), series (`series.txt`), your covers and your archives stay on your PC. They are git-ignored.
 
 ### Renaming
 
@@ -140,7 +140,7 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 4. 可選：在 exe 上按右鍵，選 **顯示更多選項 → 釘選到工作列**。之後執行一次以下指令（換成你自己的捷徑路徑），開著的啟動器就會疊在釘選的圖示上：
    `LocalGameLauncher.exe /pin "%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\LocalGameLauncher.lnk"`
 
-你的設定（`config.txt`）、自己加的遊戲清單（`extra-games.txt`）、遊玩時間（`playtime.txt`）、簡介（`descriptions.txt`）、封面和壓縮檔都只留在你的電腦，已經被 git 忽略。
+你的設定（`config.txt`）、自己加的遊戲清單（`extra-games.txt`）、遊玩時間（`playtime.txt`）、簡介（`descriptions.txt`）、系列（`series.txt`）、封面和壓縮檔都只留在你的電腦，已經被 git 忽略。
 
 ### 改名
 
@@ -180,4 +180,6 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 
 ## License
 
-MIT
+MIT, except the fonts in `fonts\` (Glow Sans, Huninn, Rajdhani): they are under the SIL Open Font License 1.1, see `fonts\OFL-*.txt`.
+
+`fonts\` 入面的字體（Glow Sans、粉圓 Huninn、Rajdhani）不屬於 MIT，而是用 SIL Open Font License 1.1，詳見 `fonts\OFL-*.txt`。

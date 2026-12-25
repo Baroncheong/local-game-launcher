@@ -668,7 +668,10 @@ function setTheme(th) {
   wsh.Run("cmd /c ping -n 2 127.0.0.1 >nul & start \"\" \"" + exe + "\"", 0, false);
   window.close();
 }
-function titleHtml(t) { var h = Math.ceil(t.length / 2); return esc(t.slice(0, h)) + '<span class="t2">' + esc(t.slice(h)) + "</span>"; } // 2nd half styled per theme
+function titleHtml(t) { // 2nd half styled per theme; split at a space when there is one, so "Game Launcher" is not cut mid-word
+  var m = Math.ceil(t.length / 2), h = t.lastIndexOf(" ", m); if (h < 1) h = t.indexOf(" ", m); if (h < 1) h = m;
+  return esc(t.slice(0, h)) + '<span class="t2">' + esc(t.slice(h)) + "</span>";
+}
 function glitchTitle() { var t = $("title"); t.className = "glitch"; setTimeout(function () { t.className = ""; }, 400); }
 
 // live background: ONE low-res canvas scaled up by CSS, drawn at most ~60 times a second,
@@ -1160,7 +1163,12 @@ function toggleAddMenu() {
 function addGameFolder(r) {
   var src = browse(), name = src ? fso.GetFileName(src) : ""; if (!name) return; // nothing picked, or a whole drive
   var dest = CFG.roots[r][1] + "\\" + name;
-  function go() { wsh.Run('robocopy "' + src + '" "' + dest + '" /E /NFL /NDL /NJH', 1, true); location.reload(); }
+  // a folder that holds the category folder would copy into itself without end
+  if ((CFG.roots[r][1] + "\\").toLowerCase().indexOf(src.toLowerCase() + "\\") == 0) return info("加遊戲資料夾", "「" + name + "」包住咗 " + CFG.roots[r][0] + " 資料夾本身，揀返隻遊戲自己嘅資料夾。");
+  function go() {
+    var rc = wsh.Run('robocopy "' + src + '" "' + dest + '" /E /NFL /NDL /NJH', 1, true); // robocopy: 8 or more = some files failed
+    if (rc >= 8) dialog("加遊戲資料夾", "有啲檔案抄唔到（robocopy 錯誤碼 " + rc + "）。", [{ text: "好", cls: "pink", fn: function () { location.reload(); } }]); else location.reload();
+  }
   if (!fso.FolderExists(dest)) return go();
   dialog("加遊戲資料夾", "「" + esc(name) + "」已經喺 " + esc(CFG.roots[r][0]) + " 入面。<br>要將新嘅檔案抄入去，同名嘅取代嗎？", [{ text: "抄入去", cls: "pink", fn: go }, { text: "取消" }]);
 }
