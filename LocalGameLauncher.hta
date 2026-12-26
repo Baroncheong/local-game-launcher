@@ -559,6 +559,29 @@ function redetect(i) { // forget what was confirmed for this folder, so it is an
   for (x = 0; x < OVR.__order.length; x++) { k = OVR.__order[x]; if (k == key || k.indexOf(key + "\\") == 0) tsvDel(OVR, k); }
   writeTsv("games.txt", OVR); location.hash = ""; location.reload();
 }
+// playtime.txt (UTF-16): name<TAB>seconds<TAB>last played<TAB>game folder. When a game is renamed or merged into another
+// entry outside the launcher, its row matches no name any more; the folder tells which game the time belongs to.
+function moveTime(pt, from, to) { // adds up, never overwrites
+  var a = pt[from], b = pt[to] || [];
+  tsvSet(pt, to, [(+a[0] || 0) + (+b[0] || 0), (a[1] || "") > (b[1] || "") ? a[1] : b[1] || "", a[2] || b[2] || ""]); tsvDel(pt, from);
+}
+function keepTime(found, listed) { // listed: added games by name, also those whose file is missing right now
+  var pt = readTsv("playtime.txt"), byName = {}, byDir = {}, changed = false, i, k, g, d;
+  for (i = 0; i < found.length; i++) {
+    g = found[i]; byName[g.name] = g; d = g.dir.toLowerCase();
+    byDir[d] = byDir.hasOwnProperty(d) ? null : g; // several games share the folder: cannot tell which
+  }
+  for (i = 0; i < pending.length; i++) byDir[pending[i].dir.toLowerCase()] = null; // its own game is not confirmed yet
+  for (i = 0; i < pt.__order.length; i++) {
+    k = pt.__order[i];
+    if (byName.hasOwnProperty(k)) { if (pt[k][2] != byName[k].dir) { pt[k][1] = pt[k][1] || ""; pt[k][2] = byName[k].dir; changed = true; } continue; }
+    if (listed.hasOwnProperty(k)) continue;
+    g = pt[k][2] && byDir[pt[k][2].toLowerCase()];
+    if (g) { moveTime(pt, k, g.name); changed = true; } // no match (uninstalled, drive missing): the row stays
+  }
+  if (changed) try { writeTsv("playtime.txt", pt); } catch (e) {} // a game is saving its time right now: the next start does it
+  return pt;
+}
 function rootLabel(label) { for (var r = 0; r < CFG.roots.length; r++) if (CFG.roots[r][0] == label) return r; return -1; }
 function scan() {
   OVR = readTsv("games.txt"); VER = readTsv("versions.txt"); SER = readTsv("series.txt");
@@ -580,17 +603,18 @@ function scan() {
   }
   if (firstRun) writeTsv("games.txt", OVR);
   // games added by picking an exe (add-game.ps1), kept where they are: name<TAB>exe<TAB>category<TAB>date added
-  var EXTRA = APP + "\\extra-games.txt";
+  var EXTRA = APP + "\\extra-games.txt", listed = {};
   if (fso.FileExists(EXTRA)) {
     var ts = fso.OpenTextFile(EXTRA, 1, false, -1);
     while (!ts.AtEndOfStream) {
       var p = ts.ReadLine().split("\t");
+      listed[p[0]] = 1;
       if (p.length >= 2 && fso.FileExists(p[1])) found.push({ name: p[0], target: p[1], dir: fso.GetParentFolderName(p[1]), cat: p[2] || OTHER, kind: "extra", key: p[1], added: p[3] || folderDate(fso.GetParentFolderName(p[1])) });
     }
     ts.Close();
   }
   for (r = 0; r < CFG.roots.length; r++) cats.push({ label: CFG.roots[r][0], root: r, ids: [] });
-  var other = { label: OTHER, root: -1, ids: [] }, pt = readTsv("playtime.txt");
+  var other = { label: OTHER, root: -1, ids: [] }, pt = keepTime(found, listed);
   for (x = 0; x < found.length; x++) {
     var g = found[x], ri = rootLabel(g.cat), cat = ri >= 0 ? cats[ri] : other;
     g.cat = cat.label; g.cover = cover(g.name); g.last = (pt[g.name] || [])[1] || ""; cat.ids.push(games.length); games.push(g);
@@ -1011,7 +1035,7 @@ function q(s) { return '"' + String(s).replace(/"/g, "") + '"'; }
 function run(i) {
   var g = games[i];
   // play.ps1 starts the game in its own folder, then records last-played and play time when it exits
-  wsh.Run(psCmd("play.ps1", "-Target " + q(g.target) + " -Name " + q(g.name), true), 0, false);
+  wsh.Run(psCmd("play.ps1", "-Target " + q(g.target) + " -Name " + q(g.name) + " -Folder " + q(g.dir), true), 0, false);
   if (i == cur) { $("msg").innerText = "啟動緊：" + g.name; $("sLast").innerText = "啱啱"; }
   g.last = stamp(new Date()); sortGames(); filter();
 }
@@ -1062,7 +1086,8 @@ function renameGame(i) {
 function moveKey(oldN, newN) {
   var exts = ["jpg", "png", "jpeg", "webp", "gif"];
   for (var x = 0; x < exts.length; x++) { var f = COVERS + oldN + "." + exts[x]; if (fso.FileExists(f) && !fso.FileExists(COVERS + newN + "." + exts[x])) fso.MoveFile(f, COVERS + newN + "." + exts[x]); }
-  var files = ["playtime.txt", "descriptions.txt", "series.txt"];
+  var pt = readTsv("playtime.txt"); if (pt[oldN]) { moveTime(pt, oldN, newN); writeTsv("playtime.txt", pt); }
+  var files = ["descriptions.txt", "series.txt"];
   for (var y = 0; y < files.length; y++) { var m = readTsv(files[y]); if (m[oldN]) { var v = m[oldN]; tsvDel(m, oldN); tsvSet(m, newN, v); writeTsv(files[y], m); } }
 }
 function setExtra(exe, cols) { // cols = null removes the game from extra-games.txt
@@ -1079,6 +1104,7 @@ function removeGame(i) {
     [{ text: "移除", cls: "pink", fn: function () {
         if (g.kind == "root") { var o = OVR[g.key] || ["ok", "", "", ""]; o[0] = "hidden"; tsvSet(OVR, g.key, o); writeTsv("games.txt", OVR); }
         else setExtra(g.key, null);
+        var pt = readTsv("playtime.txt"); if (pt[g.name]) { pt[g.name][2] = ""; writeTsv("playtime.txt", pt); } // removed on purpose: its time waits under its own name
         location.hash = ""; location.reload();
       } }, { text: "取消" }]);
 }
